@@ -13,12 +13,14 @@ class HomeShell extends StatefulWidget {
   final bool active;
   final VoidCallback onOpenRandom;
   final void Function(String? notice) onLoggedOut;
+  final void Function(int count, int pulse)? onPersonalUnread;
 
   const HomeShell({
     super.key,
     this.active = true,
     required this.onOpenRandom,
     required this.onLoggedOut,
+    this.onPersonalUnread,
   });
 
   @override
@@ -38,7 +40,15 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     _listActive = ValueNotifier(widget.active);
+    _appState.addListener(_publishUnread);
     _init();
+  }
+
+  void _publishUnread() {
+    widget.onPersonalUnread?.call(
+      _appState.personalUnread,
+      _appState.personalUnreadPulse,
+    );
   }
 
   @override
@@ -103,6 +113,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
+    _appState.removeListener(_publishUnread);
     _listActive.dispose();
     _disposePresence();
     super.dispose();

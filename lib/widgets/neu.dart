@@ -86,6 +86,7 @@ class NeuButton extends StatelessWidget {
   final VoidCallback? onTap;
   final bool loading;
   final Color color;
+  final bool filled;
 
   const NeuButton({
     super.key,
@@ -93,26 +94,45 @@ class NeuButton extends StatelessWidget {
     required this.onTap,
     this.loading = false,
     this.color = kAccentBlue,
+    this.filled = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final fg = filled ? Colors.white : color;
     return NeuPress(
       onTap: loading ? null : onTap,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 18),
-        decoration: neuBox(d: 4, b: 8, radius: 24),
+        padding: EdgeInsets.symmetric(vertical: filled ? 20 : 18),
+        decoration: filled
+            ? BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: kShadowDark.withValues(alpha: 0.45),
+                    offset: const Offset(6, 6),
+                    blurRadius: 14,
+                  ),
+                  BoxShadow(
+                    color: kShadowLight.withValues(alpha: 0.7),
+                    offset: const Offset(-4, -4),
+                    blurRadius: 10,
+                  ),
+                ],
+              )
+            : neuBox(d: 4, b: 8, radius: 24),
         alignment: Alignment.center,
         child: loading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 22,
                 height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.4),
+                child: CircularProgressIndicator(strokeWidth: 2.4, color: fg),
               )
             : Text(
                 label,
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: color),
+                style: TextStyle(fontSize: filled ? 18 : 17, fontWeight: FontWeight.w800, color: fg),
               ),
       ),
     );

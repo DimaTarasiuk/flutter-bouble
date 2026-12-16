@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../api_client.dart';
 import '../models.dart';
-import '../theme/tokens.dart';
+import '../session_store.dart';
 import '../widgets/neu.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -19,18 +22,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final TextEditingController _lastName;
   late final TextEditingController _birthDate; // ДД.ММ.РРРР
   String? _gender;
+  late bool _profilePublic;
+  late final TextEditingController _displayName;
+  late String _savedLogin;
   bool _saving = false;
   String? _error;
   String? _success;
+  String? _privacyNotice;
+  Timer? _noticeTimer;
+  bool _soundMuted = false;
 
   @override
   void initState() {
     super.initState();
     _username = TextEditingController(text: widget.me.username);
+    _savedLogin = widget.me.username;
+    _displayName = TextEditingController(text: widget.me.displayName);
     _firstName = TextEditingController(text: widget.me.firstName);
     _lastName = TextEditingController(text: widget.me.lastName);
     _birthDate = TextEditingController(text: _isoToDisplay(widget.me.birthDate));
     _gender = widget.me.gender.isEmpty ? null : widget.me.gender;
+    _profilePublic = widget.me.profilePublic;
+    _username.addListener(() {
+      if (mounted) setState(() {});
+    });
+    SessionStore.getSoundMuted().then((muted) {
+      if (mounted) setState(() => _soundMuted = muted);
+    });
+  }
+
+  @override
+  void dispose() {
+    _noticeTimer?.cancel();
+    super.dispose();
   }
 
   String _isoToDisplay(String? iso) {
@@ -58,28 +82,72 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<void> _save() async {
+  Future<void> _copyLogin() async {
+    final value = _username.text.trim();
+    if (value.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: value));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Скопійовано'), duration: Duration(milliseconds: 1800)),
+    );
+  }
+
+  Future<bool> _save({bool? profilePublic, bool quiet = false}) async {
     setState(() {
       _saving = true;
       _error = null;
-      _success = null;
+      if (!quiet) _success = null;
     });
+    final nextPublic = profilePublic ?? _profilePublic;
     try {
-      await _api.patchMe(
+      final updated = await _api.patchMe(
         username: _username.text.trim(),
         firstName: _firstName.text.trim(),
         lastName: _lastName.text.trim(),
         birthDate: _displayToIso(_birthDate.text),
         gender: _gender,
+        profilePublic: nextPublic,
+        displayName: _displayName.text.trim(),
       );
-      setState(() => _success = 'Збережено');
+      if (!mounted) return false;
+      setState(() {
+        _savedLogin = updated.username;
+        _profilePublic = updated.profilePublic;
+        if (!quiet) _success = 'Збережено';
+      });
+      return true;
     } on ApiException catch (e) {
-      setState(() => _error = e.userMessage);
+      if (mounted) setState(() => _error = e.userMessage);
+      return false;
     } catch (_) {
-      setState(() => _error = 'Не вдалося зберегти');
+      if (mounted) setState(() => _error = 'Не вдалося зберегти');
+      return false;
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _togglePrivacy() async {
+    if (_privacyNotice != null || _saving) return;
+    final nextPublic = !_profilePublic;
+    setState(() {
+      _profilePublic = nextPublic;
+      _privacyNotice = nextPublic
+          ? 'Тепер вас можуть знайти за логіном'
+          : 'Тепер ваш профіль скритий від пошуку.';
+    });
+    _noticeTimer?.cancel();
+    _noticeTimer = Timer(const Duration(seconds: 7), () {
+      if (!mounted) return;
+      setState(() => _privacyNotice = null);
+    });
+    final ok = await _save(profilePublic: nextPublic, quiet: true);
+    if (!mounted || ok) return;
+    _noticeTimer?.cancel();
+    setState(() {
+      _profilePublic = !nextPublic;
+      _privacyNotice = null;
+    });
   }
 
   Widget _genderChip(String value, String label) {
@@ -96,7 +164,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           alignment: Alignment.center,
           child: Text(
             label,
-            style: TextStyle(fontWeight: FontWeight.w700, color: selected ? kAccentBlue : kTextMuted),
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: selected
+                  ? (value == 'female' ? const Color.fromRGBO(236, 42, 131, 0.7) : kAccentBlue)
+                  : kTextMuted,
+            ),
           ),
         ),
       ),
@@ -127,13 +200,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Center(
                 child: GestureDetector(
                   onTap: _showAvatarTip,
-                  child: Avatar(username: widget.me.username, size: 88, raised: true),
+                  child: Avatar(
+                    username: publicName(_displayName.text, widget.me.username),
+                    size: 88,
+                    raised: true,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
               const Text('Логін', style: TextStyle(color: kTextMuted, fontSize: 12)),
               const SizedBox(height: 6),
-              NeuTextField(controller: _username, hint: 'Логін'),
+              NeuTextField(
+                controller: _username,
+                hint: 'Логін',
+                trailing: IconButton(
+                  onPressed: _copyLogin,
+                  icon: const Icon(Icons.copy_outlined, color: kTextMuted, size: 20),
+                  tooltip: 'Скопіювати логін',
+                ),
+              ),
+              if (_username.text.trim().isNotEmpty && _username.text.trim() != _savedLogin) ...[
+                const SizedBox(height: 6),
+                const Text(
+                  'Це ваш логін для входу. Після збереження входити потрібно буде з новим логіном.',
+                  style: TextStyle(color: kAccentPink, fontSize: 11.5, height: 1.35, fontWeight: FontWeight.w700),
+                ),
+              ],
+              const SizedBox(height: 16),
+              const Text('Ім\'я, яким бачать Вас інші користувачі', style: TextStyle(color: kTextMuted, fontSize: 12)),
+              const SizedBox(height: 6),
+              NeuTextField(controller: _displayName, hint: 'Як вас бачать інші'),
               const SizedBox(height: 16),
               const Text("Ім'я", style: TextStyle(color: kTextMuted, fontSize: 12)),
               const SizedBox(height: 6),
@@ -150,8 +246,73 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const Text('Стать', style: TextStyle(color: kTextMuted, fontSize: 12)),
               const SizedBox(height: 6),
               Row(children: [_genderChip('male', 'Чол'), _genderChip('female', 'Жін')]),
+              const SizedBox(height: 16),
+              GestureDetector(
+                onTap: _privacyNotice != null || _saving ? null : _togglePrivacy,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: neuBox(d: 3, b: 6, radius: 18),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: !_profilePublic
+                            ? neuBox(inset: true, d: 2, b: 4, radius: 9)
+                            : neuBox(d: 2, b: 4, radius: 9),
+                        alignment: Alignment.center,
+                        child: !_profilePublic
+                            ? const Icon(Icons.check, size: 16, color: kAccentBlue)
+                            : null,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          _privacyNotice ??
+                              (_profilePublic ? 'Увімкнути приватний профіль' : 'Увімкнути публічний профіль'),
+                          style: const TextStyle(fontWeight: FontWeight.w800, color: kTextMain, fontSize: 13, height: 1.35),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: 10),
-              const Text('Ці дані видно тільки Вам', style: TextStyle(color: kTextMuted, fontSize: 11.5)),
+              GestureDetector(
+                onTap: () {
+                  final next = !_soundMuted;
+                  setState(() => _soundMuted = next);
+                  SessionStore.setSoundMuted(next);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: neuBox(d: 3, b: 6, radius: 18),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: _soundMuted
+                            ? neuBox(inset: true, d: 2, b: 4, radius: 9)
+                            : neuBox(d: 2, b: 4, radius: 9),
+                        alignment: Alignment.center,
+                        child: _soundMuted
+                            ? const Icon(Icons.check, size: 16, color: kAccentBlue)
+                            : null,
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'Вимкнути звук',
+                          style: TextStyle(fontWeight: FontWeight.w800, color: kTextMain, fontSize: 13, height: 1.35),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               if (_error != null) ...[
                 const SizedBox(height: 14),
                 Text(_error!, style: const TextStyle(color: kDangerRed), textAlign: TextAlign.center),
@@ -161,7 +322,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Text(_success!, style: const TextStyle(color: kAccentBlue), textAlign: TextAlign.center),
               ],
               const SizedBox(height: 22),
-              NeuButton(label: 'Зберегти', onTap: _save, loading: _saving),
+              NeuButton(label: 'Зберегти', onTap: () => _save(), loading: _saving),
             ],
           ),
         ),

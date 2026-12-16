@@ -332,7 +332,9 @@ class _ChatScreenState extends State<ChatScreen> {
       from: widget.me.username,
       text: text,
       replyTo: replyTo,
-      replyPreviewFrom: replyTarget?.from,
+      replyPreviewFrom: replyTarget == null
+          ? null
+          : publicName(replyTarget.fromName, replyTarget.from),
       replyPreviewText: replyTarget?.text,
       createdAt: DateTime.now(),
       isTemp: true,
@@ -356,7 +358,7 @@ class _ChatScreenState extends State<ChatScreen> {
           replyTarget != null) {
         merged = merged.copyWith(
           replyTo: replyTo,
-          replyPreviewFrom: replyTarget.from,
+          replyPreviewFrom: publicName(replyTarget.fromName, replyTarget.from),
           replyPreviewText: replyTarget.text,
         );
       }
@@ -494,7 +496,7 @@ class _ChatScreenState extends State<ChatScreen> {
             onPressed: () => Navigator.of(context).pop(),
           ),
           Avatar(
-            username: widget.conversation.peer,
+            username: publicName(widget.conversation.peerName, widget.conversation.peer),
             size: 38,
             raised: true,
             showDot: true,
@@ -506,10 +508,12 @@ class _ChatScreenState extends State<ChatScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.conversation.peer,
-                    style: const TextStyle(fontWeight: FontWeight.w800, color: kTextMain)),
                 Text(
-                  peerOnline ? 'Online' : 'Offline',
+                  publicName(widget.conversation.peerName, widget.conversation.peer),
+                  style: const TextStyle(fontWeight: FontWeight.w800, color: kTextMain),
+                ),
+                Text(
+                  '@${widget.conversation.peer} · ${peerOnline ? 'Online' : 'Offline'}',
                   style: TextStyle(
                     fontSize: 12,
                     color: peerOnline
@@ -598,7 +602,7 @@ class _ChatScreenState extends State<ChatScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Відповідь · ${target.from}',
+                  'Відповідь · ${publicName(target.fromName, target.from)}',
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,

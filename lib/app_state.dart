@@ -25,6 +25,22 @@ class AppState extends ChangeNotifier {
   /// список розмов може перезавантажитись і підтягнути unread з REST.
   int conversationsRevision = 0;
   bool hiddenVault = false;
+  int personalUnreadBase = 0;
+  int personalUnreadPulse = 0;
+
+  int get personalUnread {
+    var total = personalUnreadBase;
+    for (final n in unreadBump.values) {
+      total += n;
+    }
+    return total;
+  }
+
+  void setPersonalUnreadFromList(int base) {
+    personalUnreadBase = base;
+    unreadBump.clear();
+    notifyListeners();
+  }
 
   bool _started = false;
 
@@ -164,6 +180,7 @@ class AppState extends ChangeNotifier {
         final convId = _asInt(e.raw['conversation_id']);
         if (convId != null && convId != activeConversationId) {
           unreadBump[convId] = (unreadBump[convId] ?? 0) + 1;
+          personalUnreadPulse++;
           conversationsRevision++;
           SoundService.playNewMessage();
           notifyListeners();

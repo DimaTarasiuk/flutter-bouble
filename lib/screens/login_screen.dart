@@ -236,6 +236,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         label: 'Увійти',
                         onTap: _handleLogin,
                         loading: _loading,
+                        filled: true,
                       ),
                       const SizedBox(height: 22),
                       GestureDetector(
@@ -250,7 +251,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         },
                         child: const Text(
                           'Немає акаунта? Зареєструватися',
-                          style: TextStyle(fontSize: 14, color: kTextGray),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: kAccentBlue,
+                          ),
                         ),
                       ),
                     ],

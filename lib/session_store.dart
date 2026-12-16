@@ -5,6 +5,7 @@ const String _kToken = 'chat_token';
 const String _kUsername = 'chat_username';
 const String _kRole = 'chat_role';
 const String _kProfileHintSeen = 'chat_profile_hint_seen';
+const String _kSoundMuted = 'chat_sound_muted';
 
 class SessionStore {
   static Future<void> save(AuthResult auth) async {
@@ -42,6 +43,16 @@ class SessionStore {
   static Future<void> setProfileHintSeen() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kProfileHintSeen, true);
+  }
+
+  static Future<bool> getSoundMuted() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kSoundMuted) ?? false;
+  }
+
+  static Future<void> setSoundMuted(bool muted) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kSoundMuted, muted);
   }
 
   static Future<void> clear() async {

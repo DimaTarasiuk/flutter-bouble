@@ -1,3 +1,8 @@
+String publicName(String? name, String username) {
+  final trimmed = name?.trim() ?? '';
+  return trimmed.isEmpty ? username : trimmed;
+}
+
 class AppUser {
   final int id;
   final String username;
@@ -6,6 +11,8 @@ class AppUser {
   final String lastName;
   final String? birthDate;
   final String gender;
+  final String displayName;
+  final bool profilePublic;
   final String? lastSeen;
   final String? bannedAt;
   final String banReason;
@@ -19,6 +26,8 @@ class AppUser {
     required this.lastName,
     required this.birthDate,
     required this.gender,
+    required this.displayName,
+    required this.profilePublic,
     required this.lastSeen,
     required this.bannedAt,
     required this.banReason,
@@ -33,6 +42,8 @@ class AppUser {
         lastName: j['last_name'] as String? ?? '',
         birthDate: j['birth_date'] as String?,
         gender: j['gender'] as String? ?? '',
+        displayName: j['display_name'] as String? ?? '',
+        profilePublic: j['profile_public'] as bool? ?? true,
         lastSeen: j['last_seen'] as String?,
         bannedAt: j['banned_at'] as String?,
         banReason: j['ban_reason'] as String? ?? '',
@@ -55,6 +66,7 @@ class Conversation {
   final int id;
   final int peerId;
   final String peer;
+  final String peerName;
   final String peerGender;
   final int unreadCount;
   final String createdAt;
@@ -65,6 +77,7 @@ class Conversation {
     required this.id,
     required this.peerId,
     required this.peer,
+    this.peerName = '',
     required this.peerGender,
     required this.unreadCount,
     required this.createdAt,
@@ -76,6 +89,7 @@ class Conversation {
         id: id,
         peerId: peerId,
         peer: peer,
+        peerName: peerName,
         peerGender: peerGender,
         unreadCount: unreadCount ?? this.unreadCount,
         createdAt: createdAt,
@@ -87,6 +101,7 @@ class Conversation {
         id: j['id'] as int,
         peerId: j['peer_id'] as int,
         peer: j['peer'] as String? ?? '',
+        peerName: j['peer_name'] as String? ?? '',
         peerGender: j['peer_gender'] as String? ?? '',
         unreadCount: j['unread_count'] as int? ?? 0,
         createdAt: j['created_at'] as String? ?? '',
@@ -99,6 +114,7 @@ class ChatMessage {
   final dynamic id; // int для серверних, String "temp-..." для оптимістичних
   final int conversationId;
   final String from;
+  final String fromName;
   final String text;
   final dynamic replyTo;
   /// Якщо сервер віддав вкладений reply_to — зберігаємо превʼю одразу.
@@ -113,6 +129,7 @@ class ChatMessage {
     required this.id,
     required this.conversationId,
     required this.from,
+    this.fromName = '',
     required this.text,
     required this.replyTo,
     this.replyPreviewFrom,
@@ -139,6 +156,7 @@ class ChatMessage {
       id: id ?? this.id,
       conversationId: conversationId,
       from: from,
+      fromName: fromName,
       text: text ?? this.text,
       replyTo: identical(replyTo, _unset) ? this.replyTo : replyTo,
       replyPreviewFrom: identical(replyPreviewFrom, _unset)
@@ -195,17 +213,22 @@ class ChatMessage {
       final map = Map<String, dynamic>.from(replyRaw);
       replyTo = normalizeId(map['id'] ?? map['message_id']);
       final from = map['from'] ?? map['sender'] ?? map['username'];
+      final fromName = map['from_name'];
       final text = map['text'] ?? map['body'];
-      if (from is String && from.isNotEmpty) replyPreviewFrom = from;
+      if (from is String && from.isNotEmpty) {
+        replyPreviewFrom = publicName(fromName is String ? fromName : null, from);
+      }
       if (text is String && text.isNotEmpty) replyPreviewText = text;
     } else {
       replyTo = normalizeId(replyRaw);
     }
 
+    final login = (j['from'] ?? j['sender'] ?? j['username'] ?? '') as String;
     return ChatMessage(
       id: rawId,
       conversationId: conversationId,
-      from: (j['from'] ?? j['sender'] ?? j['username'] ?? '') as String,
+      from: login,
+      fromName: j['from_name'] as String? ?? '',
       text: (j['text'] ?? j['body'] ?? '') as String,
       replyTo: replyTo,
       replyPreviewFrom: replyPreviewFrom,
@@ -218,13 +241,20 @@ class ChatMessage {
 
 class SearchUser {
   final String username;
+  final String displayName;
   final String gender;
   final bool online;
 
-  SearchUser({required this.username, required this.gender, required this.online});
+  SearchUser({
+    required this.username,
+    this.displayName = '',
+    required this.gender,
+    required this.online,
+  });
 
   factory SearchUser.fromJson(Map<String, dynamic> j) => SearchUser(
         username: j['username'] as String? ?? '',
+        displayName: j['display_name'] as String? ?? '',
         gender: j['gender'] as String? ?? '',
         online: j['online'] as bool? ?? false,
       );

@@ -172,6 +172,8 @@ class ApiClient {
     String? lastName,
     String? birthDate,
     String? gender,
+    bool? profilePublic,
+    String? displayName,
   }) async {
     final body = <String, dynamic>{};
     if (username != null) body['username'] = username;
@@ -179,6 +181,8 @@ class ApiClient {
     if (lastName != null) body['last_name'] = lastName;
     if (birthDate != null) body['birth_date'] = birthDate;
     if (gender != null) body['gender'] = gender;
+    if (profilePublic != null) body['profile_public'] = profilePublic;
+    if (displayName != null) body['display_name'] = displayName;
 
     final resp = await http
         .patch(await _uri('/api/me'), headers: await _authHeaders(), body: jsonEncode(body))

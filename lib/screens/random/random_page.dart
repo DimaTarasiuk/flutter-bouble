@@ -21,11 +21,15 @@ enum _Phase { form, searching, chat, peerLeft }
 class RandomPage extends StatefulWidget {
   final bool hasAccount;
   final VoidCallback onOpenAccount;
+  final int unreadCount;
+  final int unreadPulse;
 
   const RandomPage({
     super.key,
     required this.hasAccount,
     required this.onOpenAccount,
+    this.unreadCount = 0,
+    this.unreadPulse = 0,
   });
 
   @override
@@ -480,20 +484,51 @@ class _RandomPageState extends State<RandomPage>
               ],
             ),
           ),
-          TextButton(
-            onPressed: widget.onOpenAccount,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              minimumSize: const Size(10, 32),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(
-              widget.hasAccount ? 'Мої чати' : 'Увійти',
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: kAccentPink,
-              ),
+          GestureDetector(
+            onTap: widget.onOpenAccount,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: widget.hasAccount ? 12 : 14,
+                    vertical: widget.hasAccount ? 8 : 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: widget.hasAccount ? kBg : kAccentBlue,
+                    borderRadius: BorderRadius.circular(50),
+                    boxShadow: [
+                      BoxShadow(
+                        color: kShadowDark.withValues(alpha: widget.hasAccount ? 1 : 0.45),
+                        offset: Offset(widget.hasAccount ? 4 : 5, widget.hasAccount ? 4 : 5),
+                        blurRadius: widget.hasAccount ? 8 : 12,
+                      ),
+                      BoxShadow(
+                        color: kShadowLight.withValues(alpha: widget.hasAccount ? 1 : 0.7),
+                        offset: Offset(widget.hasAccount ? -4 : -3, widget.hasAccount ? -4 : -3),
+                        blurRadius: widget.hasAccount ? 8 : 8,
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    widget.hasAccount ? 'Мої чати →' : 'Вхід / Реєстрація',
+                    style: TextStyle(
+                      fontSize: widget.hasAccount ? 12 : 13,
+                      fontWeight: FontWeight.w800,
+                      color: widget.hasAccount ? kAccentBlue : Colors.white,
+                    ),
+                  ),
+                ),
+                if (widget.hasAccount && widget.unreadCount > 0)
+                  Positioned(
+                    left: -2,
+                    bottom: -10,
+                    child: _IncomingBadge(
+                      count: widget.unreadCount,
+                      pulse: widget.unreadPulse,
+                    ),
+                  ),
+              ],
             ),
           ),
         ],
@@ -1271,6 +1306,100 @@ class _RandomBubble extends StatelessWidget {
                 ],
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _IncomingBadge extends StatefulWidget {
+  final int count;
+  final int pulse;
+
+  const _IncomingBadge({required this.count, required this.pulse});
+
+  @override
+  State<_IncomingBadge> createState() => _IncomingBadgeState();
+}
+
+class _IncomingBadgeState extends State<_IncomingBadge> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+    if (widget.pulse > 0) _controller.forward();
+  }
+
+  @override
+  void didUpdateWidget(covariant _IncomingBadge oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.pulse != oldWidget.pulse && widget.pulse > 0) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final label = widget.count > 99 ? '99+' : '${widget.count}';
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = _controller.value;
+        final scale = t == 0
+            ? 1.0
+            : (t < 0.35
+                ? 1 + 0.45 * (t / 0.35)
+                : t < 0.6
+                    ? 1.45 - 0.57 * ((t - 0.35) / 0.25)
+                    : 0.88 + 0.12 * ((t - 0.6) / 0.4));
+        return Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            if (_controller.isAnimating)
+              Transform.scale(
+                scale: 1 + t * 1.2,
+                child: Opacity(
+                  opacity: (1 - t) * 0.55,
+                  child: Container(
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: kNotifyBadge, width: 2),
+                    ),
+                  ),
+                ),
+              ),
+            Transform.scale(scale: scale, child: child),
+          ],
+        );
+      },
+      child: Container(
+        height: 22,
+        constraints: const BoxConstraints(minWidth: 22),
+        padding: const EdgeInsets.symmetric(horizontal: 7),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: kNotifyBadge,
+          borderRadius: BorderRadius.circular(50),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            height: 1,
           ),
         ),
       ),

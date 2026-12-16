@@ -68,7 +68,7 @@ class _MessageBubbleState extends State<MessageBubble>
   }
 
   String get _initials {
-    final name = widget.msg.from.trim();
+    final name = publicName(widget.msg.fromName, widget.msg.from).trim();
     if (name.isEmpty) return '?';
     return name.characters.take(2).toString().toUpperCase();
   }
@@ -262,7 +262,7 @@ class _MessageBubbleState extends State<MessageBubble>
           Padding(
             padding: const EdgeInsets.only(left: 6, bottom: 5),
             child: Text(
-              widget.msg.from,
+              publicName(widget.msg.fromName, widget.msg.from),
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,

@@ -27,6 +27,17 @@ class _AppShellState extends State<AppShell> {
   late bool _hasSession;
   String? _loginNotice;
   int _accountGeneration = 0;
+  int _personalUnread = 0;
+  int _personalUnreadPulse = 0;
+
+  void _onPersonalUnread(int count, int pulse) {
+    if (!mounted) return;
+    if (count == _personalUnread && pulse == _personalUnreadPulse) return;
+    setState(() {
+      _personalUnread = count;
+      _personalUnreadPulse = pulse;
+    });
+  }
 
   @override
   void initState() {
@@ -63,6 +74,8 @@ class _AppShellState extends State<AppShell> {
       _view = notice != null && notice.isNotEmpty ? AppView.account : AppView.random;
       _loginNotice = notice;
       _accountGeneration++;
+      _personalUnread = 0;
+      _personalUnreadPulse = 0;
     });
   }
 
@@ -87,6 +100,7 @@ class _AppShellState extends State<AppShell> {
         active: accountVisible,
         onOpenRandom: showRandom,
         onLoggedOut: (notice) => _handleLoggedOut(notice: notice),
+        onPersonalUnread: _onPersonalUnread,
       );
     }
     if (accountVisible) {
@@ -113,6 +127,8 @@ class _AppShellState extends State<AppShell> {
             child: RandomPage(
               hasAccount: _hasSession,
               onOpenAccount: showAccount,
+              unreadCount: _hasSession ? _personalUnread : 0,
+              unreadPulse: _personalUnreadPulse,
             ),
           ),
           _layer(

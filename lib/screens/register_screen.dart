@@ -108,7 +108,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             label,
             style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: selected ? kAccentBlue : kTextGray,
+              color: selected
+                  ? (value == 'female' ? const Color.fromRGBO(236, 42, 131, 0.7) : kAccentBlue)
+                  : kTextGray,
             ),
           ),
         ),
@@ -193,13 +195,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     label: 'Зареєструватися',
                     onTap: _handleRegister,
                     loading: _loading,
+                    filled: true,
+                    color: _gender == 'female'
+                        ? const Color.fromRGBO(229, 69, 195, 0.79)
+                        : kAccentBlue,
                   ),
                   const SizedBox(height: 18),
                   GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
                     child: const Text(
                       'Вже є акаунт? Увійти',
-                      style: TextStyle(fontSize: 14, color: kTextGray),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: kAccentBlue,
+                      ),
                     ),
                   ),
                 ],

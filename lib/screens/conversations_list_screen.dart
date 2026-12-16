@@ -130,7 +130,9 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
         _conversations = list;
         _error = null;
       });
-      widget.appState.clearUnreadBumps();
+      widget.appState.setPersonalUnreadFromList(
+        list.fold<int>(0, (sum, chat) => sum + chat.unreadCount),
+      );
     } on ApiException catch (e) {
       if (mounted && !silent) setState(() => _error = e.userMessage);
     } finally {
@@ -664,6 +666,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
         final u = _searchResults[i];
         return _UserRow(
           username: u.username,
+          displayName: publicName(u.displayName, u.username),
           gender: u.gender,
           online: online.contains(u.username) || u.online,
           onTap: () => _openWithUser(u.username),
@@ -703,9 +706,11 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
           final unread = c.unreadCount + bump;
           final row = _UserRow(
             username: c.peer,
+            displayName: publicName(c.peerName, c.peer),
             gender: c.peerGender,
             online: online.contains(c.peer),
             unreadCount: unread,
+            showLogin: false,
             onTap: _vault ? null : () => _openConversation(c),
           );
           if (!_vault) {
@@ -778,16 +783,20 @@ class _ProfilePulseState extends State<_ProfilePulse> with SingleTickerProviderS
 
 class _UserRow extends StatelessWidget {
   final String username;
+  final String displayName;
   final String gender;
   final bool online;
   final int unreadCount;
+  final bool showLogin;
   final VoidCallback? onTap;
 
   const _UserRow({
     required this.username,
+    required this.displayName,
     required this.gender,
     required this.online,
     this.unreadCount = 0,
+    this.showLogin = true,
     required this.onTap,
   });
 
@@ -800,7 +809,7 @@ class _UserRow extends StatelessWidget {
         child: Row(
           children: [
             Avatar(
-              username: username,
+              username: displayName,
               size: 44,
               raised: true,
               showDot: true,
@@ -813,7 +822,7 @@ class _UserRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    username,
+                    displayName,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: kTextMain,
@@ -822,7 +831,9 @@ class _UserRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    online ? 'Online' : 'Offline',
+                    showLogin
+                        ? '@$username · ${online ? 'Online' : 'Offline'}'
+                        : (online ? 'Online' : 'Offline'),
                     style: TextStyle(
                       fontSize: 12.5,
                       color: online
