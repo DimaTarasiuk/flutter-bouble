@@ -33,19 +33,8 @@ dev_dependencies:
   flutter_lints: ^3.0.0
   flutter_launcher_icons: ^0.14.3
 
-flutter_launcher_icons:
-  android: true
-  ios: false
-  image_path: assets/icon/app_icon.png
-  adaptive_icon_background: "#E0E5EC"
-  adaptive_icon_foreground: assets/icon/app_icon.png
-  macos:
-    generate: true
-    image_path: assets/icon/app_icon.png
-  windows:
-    generate: true
-    image_path: assets/icon/app_icon.png
-    icon_size: 256
+# Platform-specific configs: flutter_launcher_icons-{android,windows,macos}.yaml
+# CI runs: dart run flutter_launcher_icons -f flutter_launcher_icons-<platform>.yaml
 
 flutter:
   uses-material-design: true

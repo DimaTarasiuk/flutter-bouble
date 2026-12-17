@@ -1,0 +1,7 @@
+# Used by CI android job (and local): only touches android/
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/app_icon.png
+  adaptive_icon_background: "#E0E5EC"
+  adaptive_icon_foreground: assets/icon/app_icon.png

@@ -110,7 +110,7 @@ jobs:
         run: flutter pub get
 
       - name: Apply Booblify launcher icons
-        run: dart run flutter_launcher_icons
+        run: dart run flutter_launcher_icons -f flutter_launcher_icons-android.yaml
 
       # build-number = GitHub run_number → each CI APK can install over the previous one
       - name: Build APK
@@ -149,7 +149,7 @@ jobs:
         run: flutter pub get
 
       - name: Apply Booblify launcher icons
-        run: dart run flutter_launcher_icons
+        run: dart run flutter_launcher_icons -f flutter_launcher_icons-windows.yaml
 
       - name: Show Flutter/Visual Studio diagnostics
         run: flutter doctor -v
@@ -202,7 +202,7 @@ jobs:
         run: flutter pub get
 
       - name: Apply Booblify launcher icons
-        run: dart run flutter_launcher_icons
+        run: dart run flutter_launcher_icons -f flutter_launcher_icons-macos.yaml
 
       # Rising build number (like Android versionCode) — newer than previous CI build
       - name: Build macOS app
