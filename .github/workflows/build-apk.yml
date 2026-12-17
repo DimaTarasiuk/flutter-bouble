@@ -279,15 +279,20 @@ jobs:
             echo "APP_VERSION_TOKEN secret not set; skip version notify"
             exit 0
           fi
-          API_URL="${APP_VERSION_API_URL:-https://bouble-chat.onrender.com/api/admin/app-version}"
+          API_URL="${APP_VERSION_API_URL:-https://booblify.onrender.com/api/admin/app-version}"
           # GitHub release asset URL for tag "latest"
           APK_URL="https://github.com/${{ github.repository }}/releases/download/latest/bouble-chat.apk"
           BUILD="${{ github.run_number }}"
           VERSION="1.0.${BUILD}"
           echo "POST $API_URL build=$BUILD version=$VERSION"
-          curl -fsS -X POST "$API_URL" \
+          if curl -fsS -X POST "$API_URL" \
             -H "Authorization: Bearer $APP_VERSION_TOKEN" \
             -H "Content-Type: application/json" \
-            -d "{\"build\":${BUILD},\"version\":\"${VERSION}\",\"apk_url\":\"${APK_URL}\"}"
-          echo
-          echo "Backend notified"
+            -d "{\"build\":${BUILD},\"version\":\"${VERSION}\",\"apk_url\":\"${APK_URL}\"}"; then
+            echo
+            echo "Backend notified"
+          else
+            echo
+            echo "WARNING: backend notify failed (release assets are still published)"
+            exit 0
+          fi
