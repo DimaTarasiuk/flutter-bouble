@@ -32,7 +32,7 @@ jobs:
 
       - name: Set app display name
         run: |
-          sed -i 's/android:label="[^"]*"/android:label="Bouble Chat"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="[^"]*"/android:label="Booblify"/' android/app/src/main/AndroidManifest.xml
 
       - name: Allow cleartext HTTP traffic
         run: |
@@ -109,6 +109,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Apply Booblify launcher icons
+        run: dart run flutter_launcher_icons
+
       # build-number = GitHub run_number → each CI APK can install over the previous one
       - name: Build APK
         run: flutter build apk --release --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }}
@@ -144,6 +147,9 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Apply Booblify launcher icons
+        run: dart run flutter_launcher_icons
 
       - name: Show Flutter/Visual Studio diagnostics
         run: flutter doctor -v
@@ -181,10 +187,10 @@ jobs:
 
       - name: Set app display name
         run: |
-          /usr/libexec/PlistBuddy -c "Set :CFBundleName Bouble Chat" macos/Runner/Info.plist || \
-            /usr/libexec/PlistBuddy -c "Add :CFBundleName string 'Bouble Chat'" macos/Runner/Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Bouble Chat" macos/Runner/Info.plist || \
-            /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'Bouble Chat'" macos/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleName Booblify" macos/Runner/Info.plist || \
+            /usr/libexec/PlistBuddy -c "Add :CFBundleName string 'Booblify'" macos/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Booblify" macos/Runner/Info.plist || \
+            /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'Booblify'" macos/Runner/Info.plist
           # Bundle ID comes from: flutter create --org com.bouble --project-name bouble_chat
           # Keep --org/--project-name unchanged so updates can replace the same app.
 
@@ -194,6 +200,9 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Apply Booblify launcher icons
+        run: dart run flutter_launcher_icons
 
       # Rising build number (like Android versionCode) — newer than previous CI build
       - name: Build macOS app
