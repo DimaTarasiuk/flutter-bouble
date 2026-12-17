@@ -33,8 +33,9 @@ dev_dependencies:
   flutter_lints: ^3.0.0
   flutter_launcher_icons: ^0.14.3
 
-# Platform-specific configs: flutter_launcher_icons-{android,windows,macos}.yaml
-# CI runs: dart run flutter_launcher_icons -f flutter_launcher_icons-<platform>.yaml
+# Platform configs: icons_{android,windows,macos}.yaml
+# (Do NOT name them flutter_launcher_icons-*.yaml — that triggers flavor mode.)
+# CI: dart run flutter_launcher_icons -f icons_<platform>.yaml
 
 flutter:
   uses-material-design: true
