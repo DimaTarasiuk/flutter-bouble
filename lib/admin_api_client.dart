@@ -87,13 +87,18 @@ class AdminApiClient {
     throw ApiException(resp.statusCode, _extractError(resp));
   }
 
-  Future<List<RegistrationPoint>> registrations({int days = 14}) async {
+  Future<List<StatsPerson>> statsDetail(String kind, {String? platform}) async {
+    final q = <String, String>{'kind': kind};
+    if (platform != null && platform.isNotEmpty) q['platform'] = platform;
+    final uri = (await _uri('/api/admin/stats/detail')).replace(queryParameters: q);
     final resp = await http
-        .get(await _uri('/api/admin/registrations?days=$days'), headers: await _headers())
+        .get(uri, headers: await _headers())
         .timeout(const Duration(seconds: 60));
     if (resp.statusCode == 200) {
       final list = jsonDecode(resp.body) as List;
-      return list.map((e) => RegistrationPoint.fromJson(e as Map<String, dynamic>)).toList();
+      return list
+          .map((e) => StatsPerson.fromJson(e as Map<String, dynamic>))
+          .toList();
     }
     throw ApiException(resp.statusCode, _extractError(resp));
   }

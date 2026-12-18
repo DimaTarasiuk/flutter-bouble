@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:web_socket_channel/io.dart';
+import 'client_platform.dart';
 import 'config.dart';
 import 'session_store.dart';
 
@@ -37,7 +38,9 @@ class PresenceService {
 
     final base = await AppConfig.getBaseUrl();
     final wsBase = AppConfig.toWsUrl(base);
-    final uri = Uri.parse('$wsBase/ws/presence');
+    final uri = Uri.parse('$wsBase/ws/presence').replace(
+      queryParameters: {'platform': detectClientPlatform()},
+    );
 
     final channel = IOWebSocketChannel.connect(
       uri,
