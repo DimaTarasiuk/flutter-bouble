@@ -62,9 +62,19 @@ class _UsersPanelState extends State<UsersPanel> {
   @override
   Widget build(BuildContext context) {
     final filter = _filterController.text.trim().toLowerCase();
-    final filtered = filter.isEmpty
-        ? _users
-        : _users.where((u) => u.username.toLowerCase().contains(filter)).toList();
+    final filtered = (filter.isEmpty
+            ? List<AdminUser>.from(_users)
+            : _users.where((u) => u.username.toLowerCase().contains(filter)).toList())
+          ..sort((a, b) {
+            final aOn = widget.appState.online.contains(a.username) || a.online;
+            final bOn = widget.appState.online.contains(b.username) || b.online;
+            if (aOn != bOn) return aOn ? -1 : 1;
+            final aSeen = DateTime.tryParse(a.lastSeen ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
+            final bSeen = DateTime.tryParse(b.lastSeen ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
+            final bySeen = bSeen.compareTo(aSeen);
+            if (bySeen != 0) return bySeen;
+            return a.username.toLowerCase().compareTo(b.username.toLowerCase());
+          });
 
     return Column(
       children: [

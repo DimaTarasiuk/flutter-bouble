@@ -362,7 +362,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: NeuPress(
@@ -372,6 +372,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
                 decoration: neuBox(d: 3, b: 6, radius: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
                       children: [
@@ -428,6 +429,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
               onTap: _deleting ? null : () => _confirmDelete(s.id),
               child: Container(
                 width: 40,
+                height: 40,
                 alignment: Alignment.center,
                 decoration: neuBox(d: 3, b: 6, radius: 16),
                 child: const Text(

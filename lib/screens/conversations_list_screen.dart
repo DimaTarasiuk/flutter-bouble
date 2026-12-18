@@ -559,9 +559,9 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
         children: [
           tab(_HeadTab.chats, 'Чати'),
           tab(_HeadTab.users, 'Юзери'),
-          tab(_HeadTab.stats, 'Стат'),
+          tab(_HeadTab.stats, 'stats'),
           tab(_HeadTab.news, 'Новини'),
-          tab(_HeadTab.random, 'Інкогніто'),
+          tab(_HeadTab.random, 'інког'),
         ],
       ),
     );

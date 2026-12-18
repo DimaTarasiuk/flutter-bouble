@@ -80,109 +80,114 @@ class UserCardDetail {
       );
 }
 
-class ChartPoint {
-  final DateTime time;
-  final int value;
-  ChartPoint(this.time, this.value);
-
-  factory ChartPoint.fromJson(Map<String, dynamic> j) {
-    final raw = j['time'] ?? j['date'] ?? j['timestamp'];
-    DateTime t;
-    try {
-      t = DateTime.parse(raw as String).toLocal();
-    } catch (_) {
-      t = DateTime.now();
-    }
-    final v = j['count'] ?? j['value'] ?? 0;
-    return ChartPoint(t, v as int);
-  }
-}
-
-class TopUser {
-  final String username;
-  final int messageCount;
-  TopUser({required this.username, required this.messageCount});
-
-  factory TopUser.fromJson(Map<String, dynamic> j) => TopUser(
-        username: j['username'] as String? ?? '',
-        messageCount: (j['message_count'] ?? j['count'] ?? 0) as int,
-      );
-}
-
 class AdminStats {
-  final int online;
-  final int dau;
-  final int totalUsers;
+  final int onlineNow;
   final int regToday;
-  final int reg7d;
-  final int reg30d;
+  final int regTotal;
+  final int opensToday;
+  final int opensTotal;
   final int msgToday;
-  final int msg7d;
-  final int msg30d;
-  final List<ChartPoint> onlineChart;
-  final List<ChartPoint> registrationsChart;
-  final List<TopUser> topUsers7d;
-  final List<Map<String, dynamic>> recentRegistrations;
+  final int msgTotal;
+  final double msgAvgDay;
+  final double msgAvgMonth;
+  final int msgBytesToday;
+  final int msgBytesTotal;
+  final int randomWaiting;
+  final int randomOnlineNow;
+  final Map<String, int> loginsToday;
+  final Map<String, int> loginsTotal;
 
   AdminStats({
-    required this.online,
-    required this.dau,
-    required this.totalUsers,
+    required this.onlineNow,
     required this.regToday,
-    required this.reg7d,
-    required this.reg30d,
+    required this.regTotal,
+    required this.opensToday,
+    required this.opensTotal,
     required this.msgToday,
-    required this.msg7d,
-    required this.msg30d,
-    required this.onlineChart,
-    required this.registrationsChart,
-    required this.topUsers7d,
-    required this.recentRegistrations,
+    required this.msgTotal,
+    required this.msgAvgDay,
+    required this.msgAvgMonth,
+    required this.msgBytesToday,
+    required this.msgBytesTotal,
+    required this.randomWaiting,
+    required this.randomOnlineNow,
+    required this.loginsToday,
+    required this.loginsTotal,
   });
 
   factory AdminStats.fromJson(Map<String, dynamic> j) {
-    final periods = j['periods'] as Map<String, dynamic>? ?? {};
-    final regs = periods['registrations'] as Map<String, dynamic>? ?? {};
-    final msgs = periods['messages'] as Map<String, dynamic>? ?? {};
+    final regs = j['registrations'] as Map<String, dynamic>? ?? {};
+    final opens = j['opens'] as Map<String, dynamic>? ?? {};
+    final msgs = j['messages'] as Map<String, dynamic>? ?? {};
+    final random = j['random'] as Map<String, dynamic>? ?? {};
+    Map<String, int> parseLogins(dynamic raw) {
+      final m = raw as Map<String, dynamic>? ?? {};
+      return {
+        for (final e in m.entries) e.key: (e.value as num?)?.toInt() ?? 0,
+      };
+    }
     return AdminStats(
-      online: (j['online'] ?? j['online_now'] ?? 0) as int,
-      dau: (j['dau'] ?? 0) as int,
-      totalUsers: (j['total_users'] ?? j['users_count'] ?? 0) as int,
-      regToday: (regs['today'] ?? 0) as int,
-      reg7d: (regs['7d'] ?? regs['week'] ?? 0) as int,
-      reg30d: (regs['30d'] ?? regs['month'] ?? 0) as int,
-      msgToday: (msgs['today'] ?? 0) as int,
-      msg7d: (msgs['7d'] ?? msgs['week'] ?? 0) as int,
-      msg30d: (msgs['30d'] ?? msgs['month'] ?? 0) as int,
-      onlineChart: ((j['online_chart'] ?? j['online_24h'] ?? []) as List)
-          .map((e) => ChartPoint.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      registrationsChart: ((j['registrations_chart'] ?? []) as List)
-          .map((e) => ChartPoint.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      topUsers7d: ((j['top_users_7d'] ?? j['top_users'] ?? []) as List)
-          .map((e) => TopUser.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      recentRegistrations: ((j['recent_registrations'] ?? []) as List)
-          .cast<Map<String, dynamic>>(),
+      onlineNow: (j['online_now'] as num?)?.toInt() ?? 0,
+      regToday: (regs['today'] as num?)?.toInt() ?? 0,
+      regTotal: (regs['total'] as num?)?.toInt() ?? 0,
+      opensToday: (opens['today'] as num?)?.toInt() ?? 0,
+      opensTotal: (opens['total'] as num?)?.toInt() ?? 0,
+      msgToday: (msgs['today'] as num?)?.toInt() ?? 0,
+      msgTotal: (msgs['total'] as num?)?.toInt() ?? 0,
+      msgAvgDay: (msgs['avg_day'] as num?)?.toDouble() ?? 0,
+      msgAvgMonth: (msgs['avg_month'] as num?)?.toDouble() ?? 0,
+      msgBytesToday: (msgs['bytes_today'] as num?)?.toInt() ?? 0,
+      msgBytesTotal: (msgs['bytes_total'] as num?)?.toInt() ?? 0,
+      randomWaiting: (random['waiting'] as num?)?.toInt() ?? 0,
+      randomOnlineNow: (random['online_now'] as num?)?.toInt() ??
+          (random['total'] as num?)?.toInt() ??
+          0,
+      loginsToday: parseLogins(j['logins_today']),
+      loginsTotal: parseLogins(j['logins_total']),
     );
   }
 }
 
-class RegistrationPoint {
-  final DateTime date;
-  final int count;
-  RegistrationPoint(this.date, this.count);
+class StatsPerson {
+  final String username;
+  final String gender;
+  final String? createdAt;
+  final String? lastSeen;
+  final String? platform;
+  final int messages;
+  final String? age;
+  final String? seekGender;
+  final String? seekAge;
+  final String? status;
+  final bool today;
 
-  factory RegistrationPoint.fromJson(Map<String, dynamic> j) {
-    DateTime d;
-    try {
-      d = DateTime.parse((j['date'] ?? j['time']) as String).toLocal();
-    } catch (_) {
-      d = DateTime.now();
-    }
-    return RegistrationPoint(d, (j['count'] ?? 0) as int);
-  }
+  StatsPerson({
+    required this.username,
+    required this.gender,
+    this.createdAt,
+    this.lastSeen,
+    this.platform,
+    this.messages = 0,
+    this.age,
+    this.seekGender,
+    this.seekAge,
+    this.status,
+    this.today = false,
+  });
+
+  factory StatsPerson.fromJson(Map<String, dynamic> j) => StatsPerson(
+        username: j['username'] as String? ?? '',
+        gender: j['gender'] as String? ?? '',
+        createdAt: j['created_at'] as String?,
+        lastSeen: j['last_seen'] as String?,
+        platform: j['platform'] as String?,
+        messages: (j['messages'] as num?)?.toInt() ?? 0,
+        age: j['age'] as String?,
+        seekGender: j['seek_gender'] as String?,
+        seekAge: j['seek_age'] as String?,
+        status: j['status'] as String?,
+        today: j['today'] == true,
+      );
 }
 
 class FeedbackItem {
