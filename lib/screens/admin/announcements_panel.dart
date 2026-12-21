@@ -54,8 +54,8 @@ class _AnnouncementsPanelState extends State<AnnouncementsPanel> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kBg,
-        title: const Text('Надіслати оголошення', style: AppText.h3),
-        content: const Text('Надіслати оголошення всім користувачам?', style: AppText.body),
+        title: Text('Надіслати оголошення', style: AppText.h3),
+        content: Text('Надіслати оголошення всім користувачам?', style: AppText.body),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Скасувати')),
           TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Надіслати')),
@@ -110,12 +110,12 @@ class _AnnouncementsPanelState extends State<AnnouncementsPanel> {
           ),
         ),
         const SizedBox(height: 20),
-        const Text('Історія', style: AppText.sectionTitle),
+        Text('Історія', style: AppText.sectionTitle),
         const SizedBox(height: 10),
         if (_loading)
           const Center(child: CircularProgressIndicator())
         else if (_history.isEmpty)
-          const Text('Ще не було оголошень', style: AppText.muted)
+          Text('Ще не було оголошень', style: AppText.muted)
         else
           ..._history.map((a) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),

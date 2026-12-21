@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../api_client.dart';
 import '../widgets/booblify_logo.dart';
 import '../widgets/neu.dart';
+import '../widgets/appearance_switch.dart';
+import '../widgets/gender_mark.dart';
 
 class RegisterScreen extends StatefulWidget {
   final VoidCallback? onRegistered;
@@ -83,7 +85,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 6),
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: selected
+          decoration: appLook.isNew
+              ? choiceDecoration(selected, radius: 50)
+              : selected
               ? BoxDecoration(
                   color: kBg,
                   borderRadius: BorderRadius.circular(20),
@@ -104,14 +108,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 )
               : neuRaised(radius: 20),
           alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: selected
-                  ? (value == 'female' ? const Color.fromRGBO(236, 42, 131, 0.7) : kAccentBlue)
-                  : kTextGray,
-            ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (appLook.isNew) ...[
+                GenderMark(
+                  female: value == 'female',
+                  color: choiceLabelColor(selected),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                appLook.isNew ? (value == 'female' ? 'Жінка' : 'Чоловік') : label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: appLook.isNew
+                      ? choiceLabelColor(selected)
+                      : selected
+                      ? (value == 'female' ? const Color.fromRGBO(236, 42, 131, 0.7) : kAccentBlue)
+                      : kTextGray,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -121,7 +140,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: kScaffoldBg,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -133,8 +152,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const BooblifyLogo(fontSize: 28),
-                  const SizedBox(height: 24),
-                  const Text(
+                  const SizedBox(height: 12),
+                  const Align(alignment: Alignment.centerRight, child: AppearanceSwitch()),
+                  const SizedBox(height: 16),
+                  Text(
                     'Реєстрація',
                     style: TextStyle(
                       fontSize: 26,
@@ -143,9 +164,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Створіть акаунт, щоб почати чат',
-                    style: TextStyle(fontSize: 15, color: kTextGray),
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: appLook.isNew ? appLook.textSecondary : kTextGray,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   NeuTextField(controller: _loginController, hint: 'Логін'),
@@ -196,14 +220,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onTap: _handleRegister,
                     loading: _loading,
                     filled: true,
-                    color: _gender == 'female'
+                    color: !appLook.isNew && _gender == 'female'
                         ? const Color.fromRGBO(229, 69, 195, 0.79)
                         : kAccentBlue,
                   ),
                   const SizedBox(height: 18),
                   GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
-                    child: const Text(
+                    child: Text(
                       'Вже є акаунт? Увійти',
                       style: TextStyle(
                         fontSize: 14,

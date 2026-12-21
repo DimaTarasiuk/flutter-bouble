@@ -5,9 +5,11 @@ import 'session_store.dart';
 import 'theme/tokens.dart';
 import 'screens/app_shell.dart';
 import 'update/app_update_service.dart';
+import 'widgets/appearance_switch.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppearanceController.instance.load();
   await AppUpdateService.instance.init();
   // Fire-and-forget: one version check, not a poll loop.
   AppUpdateService.instance.checkOnce();
@@ -19,14 +21,29 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Booblify',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        fontFamily: GoogleFonts.nunito().fontFamily,
-        scaffoldBackgroundColor: kBg,
+    return AppearanceScope(
+      controller: AppearanceController.instance,
+      child: ListenableBuilder(
+        listenable: AppearanceController.instance,
+        builder: (context, _) {
+          final look = appLook;
+          return MaterialApp(
+            title: 'Booblify',
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              fontFamily: GoogleFonts.nunito().fontFamily,
+              scaffoldBackgroundColor: look.bg,
+              brightness: look.tone == AppTone.dark && look.isNew ? Brightness.dark : Brightness.light,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: look.primary,
+                brightness: look.tone == AppTone.dark && look.isNew ? Brightness.dark : Brightness.light,
+              ),
+            ),
+            builder: (context, child) => WaveBackdrop(child: child ?? const SizedBox.shrink()),
+            home: const AuthGate(),
+          );
+        },
       ),
-      home: const AuthGate(),
     );
   }
 }
@@ -76,9 +93,9 @@ class _AuthGateState extends State<AuthGate> {
   @override
   Widget build(BuildContext context) {
     if (_checking) {
-      return const Scaffold(
-        backgroundColor: kBg,
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: kScaffoldBg,
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
     return AppShell(

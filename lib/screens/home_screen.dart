@@ -135,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: kScaffoldBg,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _loadAll,
@@ -151,17 +151,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                     if (_announcements.isNotEmpty) ...[
                       const SizedBox(height: 24),
-                      const Text('Оголошення',
+                      Text('Оголошення',
                           style: TextStyle(fontWeight: FontWeight.w800, color: kTextDark)),
                       const SizedBox(height: 12),
                       ..._announcements.map(_buildAnnouncement),
                     ],
                     const SizedBox(height: 24),
-                    const Text('Розмови',
+                    Text('Розмови',
                         style: TextStyle(fontWeight: FontWeight.w800, color: kTextDark)),
                     const SizedBox(height: 12),
                     if (_conversations.isEmpty)
-                      const Text('Поки що немає розмов', style: TextStyle(color: kTextGray))
+                      Text('Поки що немає розмов', style: TextStyle(color: kTextGray))
                     else
                       ..._conversations.map(_buildConversation),
                   ],
@@ -181,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
             width: 52,
             height: 52,
             decoration: neuRaised(radius: 26),
-            child: const Icon(Icons.person, color: kAccentBlue),
+            child: Icon(Icons.person, color: kAccentBlue),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -190,17 +190,17 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Text(
                   me?.username ?? '...',
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: kTextDark),
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: kTextDark),
                 ),
                 Text(
                   me?.role ?? '',
-                  style: const TextStyle(color: kTextGray, fontSize: 13),
+                  style: TextStyle(color: kTextGray, fontSize: 13),
                 ),
               ],
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.logout, color: kTextGray),
+            icon: Icon(Icons.logout, color: kTextGray),
             onPressed: _logout,
           ),
         ],
@@ -220,16 +220,16 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(a.text, style: const TextStyle(color: kTextDark)),
+                  Text(a.text, style: TextStyle(color: kTextDark)),
                   const SizedBox(height: 4),
                   Text('— ${a.createdBy}',
-                      style: const TextStyle(color: kTextGray, fontSize: 12)),
+                      style: TextStyle(color: kTextGray, fontSize: 12)),
                 ],
               ),
             ),
             TextButton(
               onPressed: () => _ack(a),
-              child: const Text('Ок', style: TextStyle(color: kAccentBlue)),
+              child: Text('Ок', style: TextStyle(color: kAccentBlue)),
             ),
           ],
         ),
@@ -251,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 40,
                   height: 40,
                   decoration: neuRaised(radius: 20),
-                  child: const Icon(Icons.person, size: 20, color: kAccentBlue),
+                  child: Icon(Icons.person, size: 20, color: kAccentBlue),
                 ),
                 if (isOnline)
                   Positioned(
@@ -272,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 14),
             Expanded(
               child: Text(c.peer,
-                  style: const TextStyle(fontWeight: FontWeight.w600, color: kTextDark)),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: kTextDark)),
             ),
             if (c.unreadCount > 0)
               Container(

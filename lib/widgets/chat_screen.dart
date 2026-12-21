@@ -232,8 +232,8 @@ class _ChatScreenState extends State<ChatScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.reply, color: kAccentBlue),
-              title: const Text('Відповісти', style: TextStyle(color: kTextMain, fontWeight: FontWeight.w700)),
+              leading: Icon(Icons.reply, color: kAccentBlue),
+              title: Text('Відповісти', style: TextStyle(color: kTextMain, fontWeight: FontWeight.w700)),
               onTap: () {
                 Navigator.pop(ctx);
                 _startReply(msg);
@@ -241,8 +241,8 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             if (canEdit)
               ListTile(
-                leading: const Icon(Icons.edit, color: kAccentBlue),
-                title: const Text('Редагувати', style: TextStyle(color: kTextMain, fontWeight: FontWeight.w700)),
+                leading: Icon(Icons.edit, color: kAccentBlue),
+                title: Text('Редагувати', style: TextStyle(color: kTextMain, fontWeight: FontWeight.w700)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _startEdit(msg);
@@ -303,7 +303,7 @@ class _ChatScreenState extends State<ChatScreen> {
             widget.appState.online.contains(widget.conversation.peer);
 
         return Scaffold(
-          backgroundColor: kBg,
+          backgroundColor: kScaffoldBg,
           body: SafeArea(
             child: Column(
               children: [
@@ -341,7 +341,7 @@ class _ChatScreenState extends State<ChatScreen> {
               width: 48,
               height: 48,
               decoration: neuBox(d: 4, b: 10, radius: 24),
-              child: const Icon(Icons.arrow_back, color: kAccentBlue, size: 22),
+              child: Icon(Icons.arrow_back, color: kAccentBlue, size: 22),
             ),
           ),
           const SizedBox(width: 16),
@@ -353,7 +353,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   widget.conversation.peer,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                     color: kTextMain,
@@ -390,7 +390,7 @@ class _ChatScreenState extends State<ChatScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 decoration: neuBox(inset: true, d: 3, b: 6, radius: 12),
-                child: const Text('Сьогодні', style: TextStyle(fontSize: 11, color: kTextMuted)),
+                child: Text('Сьогодні', style: TextStyle(fontSize: 11, color: kTextMuted)),
               ),
             ),
           );
@@ -450,7 +450,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   'Відповідь · ${target.from}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: kAccentPink,
                     fontWeight: FontWeight.w800,
@@ -461,7 +461,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   target.text,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, color: kTextMuted),
+                  style: TextStyle(fontSize: 14, color: kTextMuted),
                 ),
               ],
             ),
@@ -469,7 +469,7 @@ class _ChatScreenState extends State<ChatScreen> {
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _cancelComposerState,
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.all(6),
               child: Icon(Icons.close, size: 20, color: kTextMuted),
             ),
@@ -495,7 +495,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Text(
               'Редагування',
               style: TextStyle(fontSize: 13, color: kAccentBlue, fontWeight: FontWeight.w800),
@@ -504,7 +504,7 @@ class _ChatScreenState extends State<ChatScreen> {
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _cancelComposerState,
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.all(6),
               child: Text('Скасувати', style: TextStyle(fontSize: 13, color: kTextMuted)),
             ),
@@ -537,10 +537,10 @@ class _ChatScreenState extends State<ChatScreen> {
                       maxLines: 4,
                       maxLength: 1000,
                       onSubmitted: (_) => _send(),
-                      style: const TextStyle(fontSize: 16, color: kTextMain),
+                      style: TextStyle(fontSize: 16, color: kTextMain),
                       decoration: InputDecoration(
                         hintText: hint,
-                        hintStyle: const TextStyle(fontSize: 16, color: kTextMuted),
+                        hintStyle: TextStyle(fontSize: 16, color: kTextMuted),
                         border: InputBorder.none,
                         filled: false,
                         counterText: '',

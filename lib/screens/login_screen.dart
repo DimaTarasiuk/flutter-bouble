@@ -4,6 +4,7 @@ import '../api_client.dart';
 import '../config.dart';
 import '../widgets/booblify_logo.dart';
 import '../widgets/neu.dart';
+import '../widgets/appearance_switch.dart';
 import '../widgets/update_button.dart';
 import 'register_screen.dart';
 
@@ -102,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kBg,
-        title: const Text('Адреса сервера', style: TextStyle(color: kTextDark)),
+        title: Text('Адреса сервера', style: TextStyle(color: kTextDark)),
         content: TextField(
           controller: controller,
           decoration: const InputDecoration(
@@ -130,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final showIncognito = widget.fromRandom && widget.onBackToRandom != null;
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: kScaffoldBg,
       body: SafeArea(
         child: Stack(
           children: [
@@ -140,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: showIncognito
                   ? TextButton(
                       onPressed: widget.onBackToRandom,
-                      child: const Text(
+                      child: Text(
                         'Інкогніто',
                         style: TextStyle(
                           fontSize: 15,
@@ -155,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
               top: 8,
               right: 8,
               child: IconButton(
-                icon: const Icon(Icons.settings_outlined, color: kTextGray),
+                icon: Icon(Icons.settings_outlined, color: kTextGray),
                 onPressed: _showServerSettings,
               ),
             ),
@@ -175,8 +176,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const BooblifyLogo(fontSize: 28),
-                      const SizedBox(height: 24),
-                      const Text(
+                      const SizedBox(height: 12),
+                      const Align(alignment: Alignment.centerRight, child: AppearanceSwitch()),
+                      const SizedBox(height: 16),
+                      Text(
                         'Вхід',
                         style: TextStyle(
                           fontSize: 28,
@@ -185,9 +188,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Увійдіть щоб продовжити чат',
-                        style: TextStyle(fontSize: 15, color: kTextGray),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: appLook.isNew ? FontWeight.w400 : FontWeight.w400,
+                          color: appLook.isNew ? appLook.textSecondary : kTextGray,
+                        ),
                       ),
                       const SizedBox(height: 32),
                       NeuTextField(controller: _loginController, hint: 'Логін'),
@@ -219,7 +226,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 6),
                         SelectableText(
                           _debugDetail!,
-                          style: const TextStyle(color: kTextGray, fontSize: 10.5),
+                          style: TextStyle(color: kTextGray, fontSize: 10.5),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -227,7 +234,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 14),
                         Text(
                           _statusHint!,
-                          style: const TextStyle(color: kTextGray, fontSize: 13.5),
+                          style: TextStyle(color: kTextGray, fontSize: 13.5),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -249,7 +256,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           );
                         },
-                        child: const Text(
+                        child: Text(
                           'Немає акаунта? Зареєструватися',
                           style: TextStyle(
                             fontSize: 14,

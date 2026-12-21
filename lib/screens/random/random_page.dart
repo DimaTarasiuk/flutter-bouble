@@ -14,6 +14,7 @@ import '../../update/app_update_service.dart';
 import '../../widgets/booblify_logo.dart';
 import '../../widgets/emoji_panel.dart';
 import '../../widgets/neu.dart';
+import '../../widgets/gender_mark.dart';
 import '../../widgets/update_button.dart';
 
 enum _Phase { form, searching, chat, peerLeft }
@@ -442,7 +443,7 @@ class _RandomPageState extends State<RandomPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: kScaffoldBg,
       body: SafeArea(
         child: Stack(
           children: [
@@ -467,11 +468,11 @@ class _RandomPageState extends State<RandomPage>
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BooblifyLogo(),
+                const BooblifyLogo(fontSize: 15),
                 SizedBox(height: 2),
                 Text(
                   'Інкогніто',
@@ -494,8 +495,17 @@ class _RandomPageState extends State<RandomPage>
                     horizontal: widget.hasAccount ? 12 : 14,
                     vertical: widget.hasAccount ? 8 : 10,
                   ),
-                  decoration: BoxDecoration(
-                    color: widget.hasAccount ? kBg : kAccentBlue,
+                  decoration: !widget.hasAccount && appLook.isNew
+                      ? BoxDecoration(
+                          gradient: appLook.selectedGradient,
+                          borderRadius: BorderRadius.circular(50),
+                          boxShadow: [
+                            BoxShadow(color: appLook.primary.withValues(alpha: 0.28), blurRadius: 18, offset: const Offset(0, 8)),
+                            BoxShadow(color: appLook.primary.withValues(alpha: 0.15), blurRadius: 5, offset: const Offset(0, 2)),
+                          ],
+                        )
+                      : BoxDecoration(
+                    color: widget.hasAccount ? kCard : kAccentBlue,
                     borderRadius: BorderRadius.circular(50),
                     boxShadow: [
                       BoxShadow(
@@ -553,7 +563,7 @@ class _RandomPageState extends State<RandomPage>
                 child: Text(
                   v,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: kTextMuted,
@@ -584,7 +594,7 @@ class _RandomPageState extends State<RandomPage>
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       child: Column(
         children: [
-          const Text(
+          Text(
             'Вільний чат',
             style: TextStyle(
               fontSize: 16,
@@ -597,12 +607,13 @@ class _RandomPageState extends State<RandomPage>
             children: [
               _label('Я'),
               _chips(
-                const [
+                [
                   ('male', 'Чоловік'),
                   ('female', 'Жінка'),
                 ],
                 _gender,
                 (v) => setState(() => _gender = v),
+                icons: appLook.isNew,
               ),
               const SizedBox(height: 12),
               _label('Мій вік'),
@@ -635,16 +646,18 @@ class _RandomPageState extends State<RandomPage>
                       controller: _seekMin,
                       hint: 'від',
                       keyboardType: TextInputType.number,
-                      radius: 18,
+                      radius: appLook.isNew ? 50 : 18,
                       insetDepth: 3,
                       verticalPadding: 12,
+                      fontSize: 16,
                     ),
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 10),
                     child: Text(
                       '—',
                       style: TextStyle(
+                        fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: kTextMuted,
                       ),
@@ -655,9 +668,10 @@ class _RandomPageState extends State<RandomPage>
                       controller: _seekMax,
                       hint: 'до',
                       keyboardType: TextInputType.number,
-                      radius: 18,
+                      radius: appLook.isNew ? 50 : 18,
                       insetDepth: 3,
                       verticalPadding: 12,
+                      fontSize: 16,
                     ),
                   ),
                 ],
@@ -669,7 +683,7 @@ class _RandomPageState extends State<RandomPage>
             Text(
               _error!,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: kAccentPink,
@@ -681,7 +695,9 @@ class _RandomPageState extends State<RandomPage>
             label: _starting ? 'Починаємо...' : 'Знайти співрозмовника',
             onTap: _starting ? null : _start,
             loading: _starting,
-            color: kAccentPink,
+            filled: appLook.isNew,
+            icon: appLook.isNew ? Icons.search : null,
+            color: appLook.isNew ? kAccentBlue : kAccentPink,
           ),
         ],
       ),
@@ -692,7 +708,7 @@ class _RandomPageState extends State<RandomPage>
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: neuBox(d: 5, b: 12, radius: 22),
+      decoration: neuBox(d: appLook.isNew ? 8 : 5, b: appLook.isNew ? 20 : 12, radius: appLook.isNew ? 28 : 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: children,
@@ -705,10 +721,10 @@ class _RandomPageState extends State<RandomPage>
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: kTextMuted,
+          color: appLook.isNew ? appLook.textSecondary : kTextMuted,
         ),
       ),
     );
@@ -717,8 +733,9 @@ class _RandomPageState extends State<RandomPage>
   Widget _chips(
     List<(String, String)> options,
     String value,
-    ValueChanged<String> onChange,
-  ) {
+    ValueChanged<String> onChange, {
+    bool icons = false,
+  }) {
     return Row(
       children: [
         for (var i = 0; i < options.length; i++) ...[
@@ -730,17 +747,28 @@ class _RandomPageState extends State<RandomPage>
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                 alignment: Alignment.center,
-                decoration: value == options[i].$1
-                    ? neuBox(inset: true, d: 3, b: 6, radius: 16)
-                    : neuBox(d: 3, b: 6, radius: 16),
-                child: Text(
-                  options[i].$2,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: value == options[i].$1 ? kAccentBlue : kTextMuted,
-                  ),
+                decoration: choiceDecoration(value == options[i].$1, radius: appLook.isNew ? 50 : 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icons) ...[
+                      GenderMark(
+                        female: options[i].$1 == 'female',
+                        color: choiceLabelColor(value == options[i].$1),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(
+                      options[i].$2,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: choiceLabelColor(value == options[i].$1),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -779,7 +807,7 @@ class _RandomPageState extends State<RandomPage>
           const SizedBox(height: 16),
           Text(
             _connected ? 'Шукаємо співрозмовника...' : 'Підключення...',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: kTextMain,
@@ -789,7 +817,7 @@ class _RandomPageState extends State<RandomPage>
             const SizedBox(height: 10),
             Text(
               _error!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: kAccentPink,
@@ -828,7 +856,7 @@ class _RandomPageState extends State<RandomPage>
                     margin: const EdgeInsets.only(bottom: 18),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                     decoration: neuBox(inset: true, d: 2, b: 5, radius: 50),
-                    child: const Text(
+                    child: Text(
                       'Привітайтесь першими 👋',
                       style: TextStyle(
                         fontSize: 11,
@@ -856,7 +884,7 @@ class _RandomPageState extends State<RandomPage>
     final onlineColor = onlineColorForGender(session.peerGender);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: kDivider)),
       ),
       child: Row(
@@ -876,7 +904,7 @@ class _RandomPageState extends State<RandomPage>
               children: [
                 Text(
                   peerNick(session),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: kTextMain,
@@ -903,7 +931,7 @@ class _RandomPageState extends State<RandomPage>
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                 decoration: neuBox(d: 3, b: 6, radius: 16),
-                child: const Text(
+                child: Text(
                   'Далі →',
                   style: TextStyle(
                     fontSize: 13,
@@ -921,7 +949,7 @@ class _RandomPageState extends State<RandomPage>
               height: 36,
               alignment: Alignment.center,
               decoration: neuBox(d: 3, b: 6, radius: 18),
-              child: const Text(
+              child: Text(
                 '✕',
                 style: TextStyle(
                   fontSize: 13,
@@ -941,7 +969,7 @@ class _RandomPageState extends State<RandomPage>
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
       child: Column(
         children: [
-          const Text(
+          Text(
             'Співрозмовник вийшов з чату',
             style: TextStyle(
               fontSize: 13,
@@ -1004,7 +1032,7 @@ class _RandomPageState extends State<RandomPage>
                           maxLines: 1,
                           softWrap: false,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
                             color: kAccentPink,
@@ -1015,10 +1043,10 @@ class _RandomPageState extends State<RandomPage>
                           maxLines: 1,
                           softWrap: false,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF6B7280),
+                            color: kTextMuted,
                           ),
                         ),
                       ],
@@ -1026,7 +1054,7 @@ class _RandomPageState extends State<RandomPage>
                   ),
                   IconButton(
                     onPressed: () => setState(() => _replyTo = null),
-                    icon: const Icon(Icons.close, size: 16, color: kTextMuted),
+                    icon: Icon(Icons.close, size: 16, color: kTextMuted),
                   ),
                 ],
               ),
@@ -1064,7 +1092,7 @@ class _RandomPageState extends State<RandomPage>
                             LengthLimitingTextInputFormatter(kMaxMessageLen),
                           ],
                           onSubmitted: (_) => _send(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: kTextMain,
@@ -1073,7 +1101,7 @@ class _RandomPageState extends State<RandomPage>
                             hintText: _replyTo != null
                                 ? 'Написати відповідь...'
                                 : 'Написати повідомлення...',
-                            hintStyle: const TextStyle(
+                            hintStyle: TextStyle(
                               color: kTextMuted,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -1116,7 +1144,7 @@ class _RandomPageState extends State<RandomPage>
                         offset: const Offset(4, 4),
                         blurRadius: 8,
                       ),
-                      const BoxShadow(
+                      BoxShadow(
                         color: kShadowLight,
                         offset: Offset(-4, -4),
                         blurRadius: 8,
@@ -1136,7 +1164,7 @@ class _RandomPageState extends State<RandomPage>
   Widget _buildConfirmModal() {
     return Positioned.fill(
       child: Container(
-        color: const Color(0x404B5563),
+        color: kScrim,
         alignment: Alignment.center,
         padding: const EdgeInsets.all(20),
         child: ConstrainedBox(
@@ -1148,7 +1176,7 @@ class _RandomPageState extends State<RandomPage>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Завершити цей чат?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -1158,13 +1186,13 @@ class _RandomPageState extends State<RandomPage>
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Поточну розмову буде завершено, і ми пошукаємо нового співрозмовника.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF6B7280),
+                  color: kTextMuted,
                   height: 1.45,
                 ),
               ),
@@ -1225,13 +1253,16 @@ class _RandomBubble extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(18),
+            border: appLook.isNew && appLook.tone == AppTone.dark
+                ? Border.all(color: appLook.highlight)
+                : null,
             boxShadow: [
               BoxShadow(
                 color: randomBubbleShadow(msg.fromGender).withOpacity(0.55),
                 offset: const Offset(3, 3),
                 blurRadius: 6,
               ),
-              const BoxShadow(
+              BoxShadow(
                 color: kShadowLight,
                 offset: Offset(-2, -2),
                 blurRadius: 5,
@@ -1254,7 +1285,7 @@ class _RandomBubble extends StatelessWidget {
                             maxLines: 1,
                             softWrap: false,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: kAccentPink,
@@ -1264,10 +1295,10 @@ class _RandomBubble extends StatelessWidget {
                             msg.replyTo!.text.replaceAll(RegExp(r'\s+'), ' ').trim(),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF6B7280),
+                              color: kTextMuted,
                             ),
                           ),
                         ],
@@ -1295,7 +1326,7 @@ class _RandomBubble extends StatelessWidget {
                   Flexible(
                     child: Text(
                       msg.text,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: kTextMain,
@@ -1406,3 +1437,4 @@ class _IncomingBadgeState extends State<_IncomingBadge> with SingleTickerProvide
     );
   }
 }
+

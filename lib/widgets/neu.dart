@@ -3,7 +3,7 @@ import '../theme/tokens.dart';
 
 export '../theme/tokens.dart';
 
-class NeuTextField extends StatelessWidget {
+class NeuTextField extends StatefulWidget {
   final TextEditingController controller;
   final String hint;
   final bool obscure;
@@ -38,42 +38,80 @@ class NeuTextField extends StatelessWidget {
   });
 
   @override
+  State<NeuTextField> createState() => _NeuTextFieldState();
+}
+
+class _NeuTextFieldState extends State<NeuTextField> {
+  late final FocusNode _focus = widget.focusNode ?? FocusNode();
+  bool _ownsFocus = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsFocus = widget.focusNode == null;
+    _focus.addListener(_onFocus);
+  }
+
+  void _onFocus() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _focus.removeListener(_onFocus);
+    if (_ownsFocus) _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final focused = _focus.hasFocus && appLook.isNew;
+    final base = neuBox(
+      inset: true,
+      d: widget.insetDepth,
+      b: widget.insetDepth * 2,
+      radius: widget.radius,
+      color: appLook.isNew ? appLook.input : null,
+    );
     return Container(
-      decoration: neuBox(
-        inset: true,
-        d: insetDepth,
-        b: insetDepth * 2,
-        radius: radius,
-      ),
+      decoration: focused
+          ? base.copyWith(
+              border: Border.all(color: kAccentBlue.withValues(alpha: 0.45)),
+              boxShadow: [
+                ...?base.boxShadow,
+                BoxShadow(color: kAccentBlue.withValues(alpha: 0.10), blurRadius: 0, spreadRadius: 3),
+              ],
+            )
+          : base,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: TextField(
-              controller: controller,
-              obscureText: obscure,
-              keyboardType: keyboardType,
-              maxLength: maxLength,
-              minLines: minLines,
-              maxLines: maxLines,
-              focusNode: focusNode,
-              onSubmitted: onSubmitted,
-              style: TextStyle(fontSize: fontSize, color: kTextMain),
+              controller: widget.controller,
+              obscureText: widget.obscure,
+              keyboardType: widget.keyboardType,
+              maxLength: widget.maxLength,
+              minLines: widget.minLines,
+              maxLines: widget.maxLines,
+              focusNode: _focus,
+              onSubmitted: widget.onSubmitted,
+              style: TextStyle(fontSize: widget.fontSize, color: kTextMain),
+              cursorColor: kAccentBlue,
               decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: TextStyle(color: kTextMuted, fontSize: fontSize),
+                hintText: widget.hint,
+                hintStyle: TextStyle(color: kTextMuted, fontSize: widget.fontSize),
                 border: InputBorder.none,
                 isDense: true,
                 counterText: '',
-                contentPadding: EdgeInsets.symmetric(vertical: verticalPadding),
+                contentPadding: EdgeInsets.symmetric(vertical: widget.verticalPadding),
               ),
             ),
           ),
-          if (trailing != null) ...[
+          if (widget.trailing != null) ...[
             const SizedBox(width: 8),
-            trailing!,
+            widget.trailing!,
           ],
         ],
       ),
@@ -85,29 +123,45 @@ class NeuButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   final bool loading;
-  final Color color;
+  final Color? color;
   final bool filled;
+  final bool large;
+  final IconData? icon;
 
   const NeuButton({
     super.key,
     required this.label,
     required this.onTap,
     this.loading = false,
-    this.color = kAccentBlue,
+    this.color,
     this.filled = false,
+    this.large = false,
+    this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
-    final fg = filled ? Colors.white : color;
+    final look = appLook;
+    final resolved = color ?? kAccentBlue;
+    final useGradient = look.isNew && (filled || resolved == kAccentBlue || resolved == kAccentPink);
+    final fg = (filled || useGradient) ? Colors.white : resolved;
     return NeuPress(
       onTap: loading ? null : onTap,
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.symmetric(vertical: filled ? 20 : 18),
-        decoration: filled
+        padding: EdgeInsets.symmetric(vertical: large ? 24 : (filled ? 20 : 18)),
+        decoration: useGradient
             ? BoxDecoration(
-                color: color,
+                gradient: look.selectedGradient,
+                borderRadius: BorderRadius.circular(50),
+                boxShadow: [
+                  BoxShadow(color: look.primary.withValues(alpha: 0.30), offset: const Offset(0, 10), blurRadius: 24),
+                  BoxShadow(color: look.primary.withValues(alpha: 0.15), offset: const Offset(0, 4), blurRadius: 8),
+                ],
+              )
+            : filled
+            ? BoxDecoration(
+                color: resolved,
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
@@ -130,9 +184,23 @@ class NeuButton extends StatelessWidget {
                 height: 22,
                 child: CircularProgressIndicator(strokeWidth: 2.4, color: fg),
               )
-            : Text(
-                label,
-                style: TextStyle(fontSize: filled ? 18 : 17, fontWeight: FontWeight.w800, color: fg),
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, color: fg, size: large ? 22 : 18),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: large ? 20 : (filled ? 18 : 17),
+                      fontWeight: look.isNew ? FontWeight.w700 : FontWeight.w800,
+                      color: fg,
+                    ),
+                  ),
+                ],
               ),
       ),
     );
@@ -164,7 +232,7 @@ class NeuCard extends StatelessWidget {
 class Avatar extends StatelessWidget {
   final String username;
   final double size;
-  final Color bg;
+  final Color? bg;
   final Color initialsColor;
   final bool raised; // неоморфна тінь навколо кола (для великих аватарів)
   final bool showDot;
@@ -175,7 +243,7 @@ class Avatar extends StatelessWidget {
     super.key,
     required this.username,
     this.size = 44,
-    this.bg = kBg,
+    this.bg,
     this.initialsColor = kNameAbbr,
     this.raised = false,
     this.showDot = false,
@@ -204,7 +272,7 @@ class Avatar extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(
-              color: bg,
+              color: bg ?? (appLook.isNew ? appLook.chip : kBg),
               shape: BoxShape.circle,
               boxShadow: raised
                   ? [
@@ -213,7 +281,7 @@ class Avatar extends StatelessWidget {
                         offset: const Offset(4, 4),
                         blurRadius: 8,
                       ),
-                      const BoxShadow(
+                      BoxShadow(
                         color: kShadowLight,
                         offset: Offset(-4, -4),
                         blurRadius: 8,
@@ -245,7 +313,7 @@ class Avatar extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: dotColor,
                   shape: BoxShape.circle,
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(color: kOnlineRing, spreadRadius: 1, blurRadius: 0),
                   ],
                 ),

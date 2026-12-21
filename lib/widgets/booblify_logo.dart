@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../theme/appearance.dart';
+
 /// Анімоване лого Booblify (shine + wave), як у веб-клієнті.
 ///
 /// Малюється одним [CustomPainter] на [Ticker]. Попередня версія з
@@ -62,7 +64,8 @@ class _BooblifyLogoState extends State<BooblifyLogo>
   @override
   Widget build(BuildContext context) {
     final fontFamily = DefaultTextStyle.of(context).style.fontFamily;
-    final metrics = _measure(widget.text, widget.fontSize, fontFamily);
+    final fontSize = widget.fontSize;
+    final metrics = _measure(widget.text, fontSize, fontFamily);
 
     return Semantics(
       label: widget.text,
@@ -77,7 +80,7 @@ class _BooblifyLogoState extends State<BooblifyLogo>
                 size: Size(metrics.width, metrics.height),
                 painter: _BooblifyPainter(
                   text: widget.text,
-                  fontSize: widget.fontSize,
+                  fontSize: fontSize,
                   fontFamily: fontFamily,
                   letterWidths: metrics.widths,
                   height: metrics.height,
@@ -85,6 +88,8 @@ class _BooblifyLogoState extends State<BooblifyLogo>
                   waveT: waveT,
                   shineLetterShift: _shineLetterShiftSec / _shinePeriod,
                   waveLetterDelay: _waveLetterDelaySec / _wavePeriod,
+                  shadowLight: appLook.logoShadowLight,
+                  shadowTint: appLook.logoShadowTint,
                 ),
               );
             },
@@ -132,7 +137,7 @@ class _Metrics {
 
 // ---------------------------------------------------------------------------
 
-const _gradientColors = <Color>[
+const _classicGradientColors = <Color>[
   Color(0xFF5B7399),
   Color(0xFF6B8FB5),
   Color(0xFF9A8BB8),
@@ -143,7 +148,15 @@ const _gradientColors = <Color>[
   Color(0xFF6B8FB5),
   Color(0xFF5B7399),
 ];
-const _gradientStops = <double>[0, .20, .36, .50, .60, .66, .76, .90, 1];
+const _classicGradientStops = <double>[0, .20, .36, .50, .60, .66, .76, .90, 1];
+const _freshGradientColors = <Color>[
+  Color(0xFF347FF2),
+  Color(0xFF8D70E8),
+  Color(0xFFE75FA8),
+  Color(0xFF8D70E8),
+  Color(0xFF347FF2),
+];
+const _freshGradientStops = <double>[0, .28, .55, .78, 1];
 
 final _waveDy = TweenSequence<double>([
   TweenSequenceItem(
@@ -188,6 +201,8 @@ class _BooblifyPainter extends CustomPainter {
     required this.waveT,
     required this.shineLetterShift,
     required this.waveLetterDelay,
+    required this.shadowLight,
+    required this.shadowTint,
   });
 
   final String text;
@@ -199,6 +214,8 @@ class _BooblifyPainter extends CustomPainter {
   final double waveT;
   final double shineLetterShift;
   final double waveLetterDelay;
+  final Color shadowLight;
+  final Color shadowTint;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -238,9 +255,9 @@ class _BooblifyPainter extends CustomPainter {
       // Drop-shadow (0, 1).
       final shadowStyle = baseStyle.copyWith(
         color: Colors.transparent,
-        shadows: const [
-          Shadow(color: Color(0xE6FFFFFF), offset: Offset(0, 1), blurRadius: 1),
-          Shadow(color: Color(0x596B8FB5), offset: Offset(0, 1), blurRadius: 2),
+        shadows: [
+          Shadow(color: shadowLight, offset: const Offset(0, 1), blurRadius: 1),
+          Shadow(color: shadowTint, offset: const Offset(0, 1), blurRadius: 2),
         ],
       );
       TextPainter(
@@ -255,8 +272,8 @@ class _BooblifyPainter extends CustomPainter {
       final shader = ui.Gradient.linear(
         Offset(dx, 0),
         Offset(dx + 3 * w, 0),
-        _gradientColors,
-        _gradientStops,
+        appLook.isNew ? _freshGradientColors : _classicGradientColors,
+        appLook.isNew ? _freshGradientStops : _classicGradientStops,
         TileMode.repeated,
       );
       final fillStyle = baseStyle.copyWith(
@@ -281,5 +298,7 @@ class _BooblifyPainter extends CustomPainter {
       old.waveT != waveT ||
       old.text != text ||
       old.fontSize != fontSize ||
-      old.fontFamily != fontFamily;
+      old.fontFamily != fontFamily ||
+      old.shadowLight != shadowLight ||
+      old.shadowTint != shadowTint;
 }

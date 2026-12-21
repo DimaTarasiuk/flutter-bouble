@@ -239,12 +239,12 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kBg,
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: kTextDark)),
+        title: Text(title, style: TextStyle(fontWeight: FontWeight.w800, color: kTextDark)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ні')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Так', style: TextStyle(fontWeight: FontWeight.w800, color: kAccentPink)),
+            child: Text('Так', style: TextStyle(fontWeight: FontWeight.w800, color: kAccentPink)),
           ),
         ],
       ),
@@ -329,11 +329,11 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kBg,
-        title: const Text(
+        title: Text(
           'Вийти?',
           style: TextStyle(fontWeight: FontWeight.w800, color: kTextDark),
         ),
-        content: const Text(
+        content: Text(
           'Точно вийти з акаунта?',
           style: TextStyle(color: kTextMuted),
         ),
@@ -344,7 +344,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
+            child: Text(
               'Так',
               style: TextStyle(fontWeight: FontWeight.w800, color: kAccentPink),
             ),
@@ -393,7 +393,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
     final online = widget.appState.online;
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: kScaffoldBg,
       body: SafeArea(
         child: Column(
           children: [
@@ -404,7 +404,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
                 child: Row(
                   children: [
-                    const Text(
+                    Text(
                       'Скриті чати',
                       style: TextStyle(fontWeight: FontWeight.w800, color: kAccentBlue, fontSize: 13),
                     ),
@@ -428,7 +428,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
                   trailing: _searching
                       ? const SizedBox(
                           width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.search, color: kTextMuted),
+                      : Icon(Icons.search, color: kTextMuted),
                 ),
               ),
             Expanded(child: _buildBody(head, online)),
@@ -443,7 +443,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
     final showFeedback = !head || _headTab == _HeadTab.chats;
     String? baseLabel;
     VoidCallback? onPressed;
-    TextStyle style = const TextStyle(color: kTextMuted);
+    TextStyle style = TextStyle(color: kTextMuted);
 
     if (!head) {
       baseLabel = 'feedback';
@@ -487,7 +487,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     v,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: kTextMuted,
@@ -533,7 +533,9 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 4),
             padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: selected
+            decoration: appLook.isNew
+                ? choiceDecoration(selected, radius: 14)
+                : selected
                 ? neuBox(inset: true, d: 3, b: 6, radius: 14)
                 : neuBox(d: 3, b: 6, radius: 14),
             alignment: Alignment.center,
@@ -545,7 +547,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: selected ? kAccentBlue : kTextMuted,
+                color: appLook.isNew ? choiceLabelColor(selected) : (selected ? kAccentBlue : kTextMuted),
               ),
             ),
           ),
@@ -591,7 +593,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
                 const BooblifyLogo(),
                 Text(
                   staff ? 'Онлайн зараз: ${widget.appState.onlineCount}' : 'Приватні чати',
-                  style: const TextStyle(fontSize: 12.5, color: kTextMuted),
+                  style: TextStyle(fontSize: 12.5, color: kTextMuted),
                 ),
               ],
             ),
@@ -601,7 +603,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
             children: [
               Text(
                 staff ? '${widget.me.username} · ${widget.me.role}' : widget.me.username,
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: kTextMain),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: kTextMain),
               ),
               TextButton(
                 onPressed: _logout,
@@ -610,7 +612,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
                   minimumSize: const Size(10, 20),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('Вийти', style: TextStyle(fontSize: 12, color: kTextMuted)),
+                child: Text('Вийти', style: TextStyle(fontSize: 12, color: kTextMuted)),
               ),
             ],
           ),
@@ -637,7 +639,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
               offset: const Offset(4, 4),
               blurRadius: 8,
             ),
-            const BoxShadow(
+            BoxShadow(
               color: kShadowLight,
               offset: Offset(-4, -4),
               blurRadius: 8,
@@ -654,7 +656,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
 
   Widget _buildSearchResults() {
     if (_searchResults.isEmpty && !_searching) {
-      return const Center(
+      return Center(
         child: Text('Нікого не знайдено', style: TextStyle(color: kTextMuted)),
       );
     }
@@ -690,7 +692,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
           child: Text(
             _vault ? 'Немає скритих чатів' : 'Немає діалогів. Знайдіть користувача за логіном',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: kTextMuted),
+            style: TextStyle(color: kTextMuted),
           ),
         ),
       );
@@ -823,7 +825,7 @@ class _UserRow extends StatelessWidget {
                 children: [
                   Text(
                     displayName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: kTextMain,
                       fontSize: 15.5,
@@ -1036,11 +1038,11 @@ class _HiddenCodeDialogState extends State<_HiddenCodeDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: kBg,
-      title: const Text('Код скритих чатів', style: TextStyle(fontWeight: FontWeight.w800, color: kTextDark)),
+      title: Text('Код скритих чатів', style: TextStyle(fontWeight: FontWeight.w800, color: kTextDark)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
+          Text(
             'Запам’ятайте цей код, його неможливо відновити',
             style: TextStyle(color: kAccentPink, fontWeight: FontWeight.w700),
           ),
@@ -1050,7 +1052,7 @@ class _HiddenCodeDialogState extends State<_HiddenCodeDialog> {
           NeuTextField(controller: _again, hint: 'Повторіть код', obscure: true, keyboardType: TextInputType.number),
           if (_error.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(_error, style: const TextStyle(color: kAccentPink, fontWeight: FontWeight.w700, fontSize: 12)),
+            Text(_error, style: TextStyle(color: kAccentPink, fontWeight: FontWeight.w700, fontSize: 12)),
           ],
         ],
       ),
@@ -1058,7 +1060,7 @@ class _HiddenCodeDialogState extends State<_HiddenCodeDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Ні')),
         TextButton(
           onPressed: _save,
-          child: const Text('Так', style: TextStyle(fontWeight: FontWeight.w800, color: kAccentBlue)),
+          child: Text('Так', style: TextStyle(fontWeight: FontWeight.w800, color: kAccentBlue)),
         ),
       ],
     );

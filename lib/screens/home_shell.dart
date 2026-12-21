@@ -122,13 +122,13 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(
-        backgroundColor: kBg,
+      return Scaffold(
+        backgroundColor: kScaffoldBg,
         body: Center(child: CircularProgressIndicator()),
       );
     }
     if (_me == null) {
-      return const Scaffold(backgroundColor: kBg);
+      return Scaffold(backgroundColor: kScaffoldBg);
     }
 
     final me = _me!;
