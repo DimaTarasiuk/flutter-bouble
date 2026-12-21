@@ -167,38 +167,39 @@ class _StatsPanelState extends State<StatsPanel> {
         child: Text('Порожньо', style: AppText.mutedSmall),
       );
     }
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 280),
+    // Fixed row height + bounded height avoids shrinkWrap measure cost while scrolling.
+    const rowExtent = 32.0;
+    final height = (_detail.length * rowExtent).clamp(rowExtent, 280.0).toDouble();
+    return SizedBox(
+      height: height,
       child: ListView.builder(
-        shrinkWrap: true,
+        itemExtent: rowExtent,
         itemCount: _detail.length,
+        padding: EdgeInsets.zero,
+        physics: const ClampingScrollPhysics(),
         itemBuilder: (context, i) {
           final p = _detail[i];
           final meta = _meta(p, kind);
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: _genderDot(p.gender),
-                    shape: BoxShape.circle,
-                  ),
+          return Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: _genderDot(p.gender),
+                  shape: BoxShape.circle,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _label(p, kind),
-                    style: AppText.bodyBold.copyWith(fontSize: 13),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  _label(p, kind),
+                  style: AppText.bodyBold.copyWith(fontSize: 13),
+                  overflow: TextOverflow.ellipsis,
                 ),
-                if (meta.isNotEmpty)
-                  Text(meta, style: AppText.mutedSmall),
-              ],
-            ),
+              ),
+              if (meta.isNotEmpty) Text(meta, style: AppText.mutedSmall),
+            ],
           );
         },
       ),
@@ -247,6 +248,10 @@ class _StatsPanelState extends State<StatsPanel> {
               turns: open ? 0.25 : 0,
               duration: const Duration(milliseconds: 150),
               child: Icon(Icons.chevron_right, size: 18, color: kTextMuted),
+            Icon(
+              open ? Icons.expand_more : Icons.chevron_right,
+              size: 18,
+              color: kTextMuted,
             )
           else
             const SizedBox(width: 18),
@@ -269,32 +274,36 @@ class _StatsPanelState extends State<StatsPanel> {
           const SizedBox(height: 4),
         ],
         Container(height: 1, color: kDivider),
+        const Divider(height: 1, thickness: 1, color: Color(0x47A3B1C6)),
       ],
     );
   }
 
   Widget _section({String? title, required List<Widget> children}) {
-    return NeuCard(
-      radius: 20,
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (title != null) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-              child: Text(
-                title.toUpperCase(),
-                style: AppText.mutedSmall.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: kAccentBlue,
-                  letterSpacing: 0.4,
+    // Lighter shadow + repaint boundary: NeuCard blur 18×4 tanks scroll FPS.
+    return RepaintBoundary(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 4),
+        decoration: neuBox(d: 4, b: 8, radius: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (title != null) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
+                child: Text(
+                  title.toUpperCase(),
+                  style: AppText.mutedSmall.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: kAccentBlue,
+                    letterSpacing: 0.4,
+                  ),
                 ),
               ),
-            ),
+            ],
+            ...children,
           ],
-          ...children,
-        ],
+        ),
       ),
     );
   }
@@ -398,6 +407,7 @@ class _StatsPanelState extends State<StatsPanel> {
       onRefresh: _load,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        addAutomaticKeepAlives: false,
         children: [
           random,
           const SizedBox(height: 22),
