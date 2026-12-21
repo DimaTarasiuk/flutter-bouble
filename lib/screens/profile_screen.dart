@@ -6,6 +6,7 @@ import '../api_client.dart';
 import '../models.dart';
 import '../session_store.dart';
 import '../widgets/neu.dart';
+import '../widgets/appearance_switch.dart';
 
 class ProfileScreen extends StatefulWidget {
   final AppUser me;
@@ -158,7 +159,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 4),
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: selected
+          decoration: appLook.isNew
+              ? choiceDecoration(selected, radius: 18)
+              : selected
               ? neuBox(inset: true, d: 3, b: 6, radius: 18)
               : neuBox(d: 3, b: 6, radius: 18),
           alignment: Alignment.center,
@@ -166,7 +169,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             label,
             style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: selected
+              color: appLook.isNew
+                  ? choiceLabelColor(selected)
+                  : selected
                   ? (value == 'female' ? const Color.fromRGBO(236, 42, 131, 0.7) : kAccentBlue)
                   : kTextMuted,
             ),
@@ -179,7 +184,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: kScaffoldBg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -189,10 +194,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: kTextMain),
+                    icon: Icon(Icons.arrow_back, color: kTextMain),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
-                  const Text('Профіль',
+                  Text('Профіль',
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: kTextMain)),
                 ],
               ),
@@ -208,42 +213,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text('Логін', style: TextStyle(color: kTextMuted, fontSize: 12)),
+              Text('Логін', style: TextStyle(color: kTextMuted, fontSize: 12)),
               const SizedBox(height: 6),
               NeuTextField(
                 controller: _username,
                 hint: 'Логін',
                 trailing: IconButton(
                   onPressed: _copyLogin,
-                  icon: const Icon(Icons.copy_outlined, color: kTextMuted, size: 20),
+                  icon: Icon(Icons.copy_outlined, color: kTextMuted, size: 20),
                   tooltip: 'Скопіювати логін',
                 ),
               ),
               if (_username.text.trim().isNotEmpty && _username.text.trim() != _savedLogin) ...[
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Це ваш логін для входу. Після збереження входити потрібно буде з новим логіном.',
                   style: TextStyle(color: kAccentPink, fontSize: 11.5, height: 1.35, fontWeight: FontWeight.w700),
                 ),
               ],
               const SizedBox(height: 16),
-              const Text('Ім\'я, яким бачать Вас інші користувачі', style: TextStyle(color: kTextMuted, fontSize: 12)),
+              Text('Ім\'я, яким бачать Вас інші користувачі', style: TextStyle(color: kTextMuted, fontSize: 12)),
               const SizedBox(height: 6),
               NeuTextField(controller: _displayName, hint: 'Як вас бачать інші'),
               const SizedBox(height: 16),
-              const Text("Ім'я", style: TextStyle(color: kTextMuted, fontSize: 12)),
+              Text("Ім'я", style: TextStyle(color: kTextMuted, fontSize: 12)),
               const SizedBox(height: 6),
               NeuTextField(controller: _firstName, hint: "Ім'я"),
               const SizedBox(height: 16),
-              const Text('Прізвище', style: TextStyle(color: kTextMuted, fontSize: 12)),
+              Text('Прізвище', style: TextStyle(color: kTextMuted, fontSize: 12)),
               const SizedBox(height: 6),
               NeuTextField(controller: _lastName, hint: 'Прізвище'),
               const SizedBox(height: 16),
-              const Text('Дата народження', style: TextStyle(color: kTextMuted, fontSize: 12)),
+              Text('Дата народження', style: TextStyle(color: kTextMuted, fontSize: 12)),
               const SizedBox(height: 6),
               NeuTextField(controller: _birthDate, hint: 'ДД.ММ.РРРР', keyboardType: TextInputType.datetime),
               const SizedBox(height: 16),
-              const Text('Стать', style: TextStyle(color: kTextMuted, fontSize: 12)),
+              Text('Стать', style: TextStyle(color: kTextMuted, fontSize: 12)),
               const SizedBox(height: 6),
               Row(children: [_genderChip('male', 'Чол'), _genderChip('female', 'Жін')]),
               const SizedBox(height: 16),
@@ -263,7 +268,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             : neuBox(d: 2, b: 4, radius: 9),
                         alignment: Alignment.center,
                         child: !_profilePublic
-                            ? const Icon(Icons.check, size: 16, color: kAccentBlue)
+                            ? Icon(Icons.check, size: 16, color: kAccentBlue)
                             : null,
                       ),
                       const SizedBox(width: 12),
@@ -271,7 +276,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: Text(
                           _privacyNotice ??
                               (_profilePublic ? 'Увімкнути приватний профіль' : 'Увімкнути публічний профіль'),
-                          style: const TextStyle(fontWeight: FontWeight.w800, color: kTextMain, fontSize: 13, height: 1.35),
+                          style: TextStyle(fontWeight: FontWeight.w800, color: kTextMain, fontSize: 13, height: 1.35),
                         ),
                       ),
                     ],
@@ -299,11 +304,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             : neuBox(d: 2, b: 4, radius: 9),
                         alignment: Alignment.center,
                         child: _soundMuted
-                            ? const Icon(Icons.check, size: 16, color: kAccentBlue)
+                            ? Icon(Icons.check, size: 16, color: kAccentBlue)
                             : null,
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Вимкнути звук',
                           style: TextStyle(fontWeight: FontWeight.w800, color: kTextMain, fontSize: 13, height: 1.35),
@@ -319,10 +324,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
               if (_success != null) ...[
                 const SizedBox(height: 14),
-                Text(_success!, style: const TextStyle(color: kAccentBlue), textAlign: TextAlign.center),
+                Text(_success!, style: TextStyle(color: kAccentBlue), textAlign: TextAlign.center),
               ],
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Text('Тема', style: TextStyle(fontWeight: FontWeight.w800, color: kTextMain, fontSize: 13)),
+                  const Spacer(),
+                  const AppearanceSwitch(),
+                ],
+              ),
               const SizedBox(height: 22),
-              NeuButton(label: 'Зберегти', onTap: () => _save(), loading: _saving),
+              NeuButton(label: 'Зберегти', onTap: () => _save(), loading: _saving, filled: true),
             ],
           ),
         ),

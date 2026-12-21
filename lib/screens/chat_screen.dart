@@ -388,8 +388,8 @@ class _ChatScreenState extends State<ChatScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.reply, color: kAccentBlue),
-              title: const Text('Відповісти', style: TextStyle(color: kTextMain, fontWeight: FontWeight.w700)),
+              leading: Icon(Icons.reply, color: kAccentBlue),
+              title: Text('Відповісти', style: TextStyle(color: kTextMain, fontWeight: FontWeight.w700)),
               onTap: () {
                 Navigator.pop(ctx);
                 _startReply(msg);
@@ -397,8 +397,8 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             if (canEdit)
               ListTile(
-                leading: const Icon(Icons.edit, color: kAccentBlue),
-                title: const Text('Редагувати', style: TextStyle(color: kTextMain, fontWeight: FontWeight.w700)),
+                leading: Icon(Icons.edit, color: kAccentBlue),
+                title: Text('Редагувати', style: TextStyle(color: kTextMain, fontWeight: FontWeight.w700)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _startEdit(msg);
@@ -459,7 +459,7 @@ class _ChatScreenState extends State<ChatScreen> {
             widget.appState.online.contains(widget.conversation.peer);
 
         return Scaffold(
-          backgroundColor: kBg,
+          backgroundColor: kScaffoldBg,
           resizeToAvoidBottomInset: true,
           body: SafeArea(
             child: Column(
@@ -492,7 +492,7 @@ class _ChatScreenState extends State<ChatScreen> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back, color: kTextMain),
+            icon: Icon(Icons.arrow_back, color: kTextMain),
             onPressed: () => Navigator.of(context).pop(),
           ),
           Avatar(
@@ -510,7 +510,7 @@ class _ChatScreenState extends State<ChatScreen> {
               children: [
                 Text(
                   publicName(widget.conversation.peerName, widget.conversation.peer),
-                  style: const TextStyle(fontWeight: FontWeight.w800, color: kTextMain),
+                  style: TextStyle(fontWeight: FontWeight.w800, color: kTextMain),
                 ),
                 Text(
                   '@${widget.conversation.peer} · ${peerOnline ? 'Online' : 'Offline'}',
@@ -544,7 +544,7 @@ class _ChatScreenState extends State<ChatScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 decoration: neuBox(inset: true, d: 3, b: 6, radius: 12),
-                child: const Text('Сьогодні', style: TextStyle(fontSize: 11, color: kTextMuted)),
+                child: Text('Сьогодні', style: TextStyle(fontSize: 11, color: kTextMuted)),
               ),
             ),
           );
@@ -606,7 +606,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     color: kAccentPink,
                     fontWeight: FontWeight.w700,
@@ -618,14 +618,14 @@ class _ChatScreenState extends State<ChatScreen> {
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12.5, color: kTextMuted),
+                  style: TextStyle(fontSize: 12.5, color: kTextMuted),
                 ),
               ],
             ),
           ),
           GestureDetector(
             onTap: _cancelComposerState,
-            child: const Icon(Icons.close, size: 16, color: kTextMuted),
+            child: Icon(Icons.close, size: 16, color: kTextMuted),
           ),
         ],
       ),
@@ -639,13 +639,13 @@ class _ChatScreenState extends State<ChatScreen> {
       decoration: neuBox(inset: true, d: 3, b: 6, radius: 14),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Text('Редагування',
                 style: TextStyle(fontSize: 12.5, color: kAccentBlue, fontWeight: FontWeight.w700)),
           ),
           GestureDetector(
             onTap: _cancelComposerState,
-            child: const Text('Скасувати', style: TextStyle(fontSize: 12.5, color: kTextMuted)),
+            child: Text('Скасувати', style: TextStyle(fontSize: 12.5, color: kTextMuted)),
           ),
         ],
       ),

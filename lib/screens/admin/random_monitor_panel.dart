@@ -148,7 +148,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kBg,
-        title: Text('Видалити завершений чат #$id?', style: const TextStyle(color: kTextMain)),
+        title: Text('Видалити завершений чат #$id?', style: TextStyle(color: kTextMain)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -156,7 +156,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Видалити', style: TextStyle(color: kAccentPink)),
+            child: Text('Видалити', style: TextStyle(color: kAccentPink)),
           ),
         ],
       ),
@@ -201,7 +201,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kBg,
-        title: const Text(
+        title: Text(
           'Видалити всі завершені random-чати?',
           style: TextStyle(color: kTextMain),
         ),
@@ -212,7 +212,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Очистити', style: TextStyle(color: kAccentPink)),
+            child: Text('Очистити', style: TextStyle(color: kAccentPink)),
           ),
         ],
       ),
@@ -299,7 +299,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
             child: Text(
               _error!,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: kAccentPink,
@@ -310,7 +310,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _sessions.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'Немає чатів',
                         style: TextStyle(
@@ -379,7 +379,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
                         Expanded(
                           child: Text(
                             '#${s.id} · ${s.guestA.title} × ${s.guestB.title}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                               color: kTextMain,
@@ -399,7 +399,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
                     const SizedBox(height: 4),
                     Text(
                       '${_formatDt(s.lastMessageAt ?? s.createdAt)} · ${s.messageCount} пов.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: kTextMuted,
@@ -411,10 +411,10 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
                         s.lastText,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF6B7280),
+                          color: kTextMuted,
                         ),
                       ),
                     ],
@@ -432,7 +432,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
                 height: 40,
                 alignment: Alignment.center,
                 decoration: neuBox(d: 3, b: 6, radius: 16),
-                child: const Text(
+                child: Text(
                   '✕',
                   style: TextStyle(
                     fontSize: 14,
@@ -457,7 +457,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
       return Center(
         child: TextButton(
           onPressed: _closeDetail,
-          child: const Text('← Назад', style: TextStyle(color: kTextMuted)),
+          child: Text('← Назад', style: TextStyle(color: kTextMuted)),
         ),
       );
     }
@@ -473,7 +473,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
             children: [
               IconButton(
                 onPressed: _closeDetail,
-                icon: const Icon(Icons.arrow_back, color: kTextMuted, size: 20),
+                icon: Icon(Icons.arrow_back, color: kTextMuted, size: 20),
               ),
               Avatar(
                 username: genderSign(session.guestA.gender),
@@ -490,7 +490,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
                   children: [
                     Text(
                       '#${session.id} · ${session.guestA.title} × ${session.guestB.title}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         color: kTextMain,
@@ -517,7 +517,7 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
                     decoration: neuBox(d: 3, b: 6, radius: 50),
                     child: Text(
                       _deleting ? '...' : 'Видалити',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         color: kAccentPink,
@@ -528,10 +528,10 @@ class _RandomMonitorPanelState extends State<RandomMonitorPanel> {
             ],
           ),
         ),
-        const Divider(height: 1, color: kDivider),
+        Divider(height: 1, color: kDivider),
         Expanded(
           child: detail.messages.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text(
                     'Повідомлень ще немає',
                     style: TextStyle(
@@ -576,6 +576,9 @@ class _AdminBubble extends StatelessWidget {
         decoration: BoxDecoration(
           color: randomBubbleBg(msg.fromGender),
           borderRadius: BorderRadius.circular(18),
+          border: appLook.isNew && appLook.tone == AppTone.dark
+              ? Border.all(color: appLook.highlight)
+              : null,
           boxShadow: [
             BoxShadow(
               color: randomBubbleShadow(msg.fromGender).withValues(alpha: 0.55),
@@ -590,7 +593,7 @@ class _AdminBubble extends StatelessWidget {
             if (msg.replyTo != null) ...[
               Text(
                 msg.replyTo!.from,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: kAccentPink,
@@ -600,10 +603,10 @@ class _AdminBubble extends StatelessWidget {
                 msg.replyTo!.text,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF6B7280),
+                  color: kTextMuted,
                 ),
               ),
               const SizedBox(height: 6),
@@ -624,7 +627,7 @@ class _AdminBubble extends StatelessWidget {
                 Flexible(
                   child: Text(
                     msg.text,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: kTextMain,

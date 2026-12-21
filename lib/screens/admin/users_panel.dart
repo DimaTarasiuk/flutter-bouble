@@ -83,7 +83,7 @@ class _UsersPanelState extends State<UsersPanel> {
           child: NeuTextField(
             controller: _filterController,
             hint: 'Пошук за логіном...',
-            trailing: const Icon(Icons.search, color: kTextMuted),
+            trailing: Icon(Icons.search, color: kTextMuted),
           ),
         ),
         Expanded(
@@ -92,7 +92,7 @@ class _UsersPanelState extends State<UsersPanel> {
               : _error != null
                   ? Center(child: Text(_error!, style: AppText.error))
                   : filtered.isEmpty
-                      ? const Center(child: Text('Немає користувачів', style: AppText.muted))
+                      ? Center(child: Text('Немає користувачів', style: AppText.muted))
                       : RefreshIndicator(
                           onRefresh: _load,
                           child: ListView.builder(

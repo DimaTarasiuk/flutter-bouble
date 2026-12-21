@@ -48,7 +48,7 @@ class _FeedbackInboxScreenState extends State<FeedbackInboxScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: kScaffoldBg,
       body: SafeArea(
         child: Column(
           children: [
@@ -57,10 +57,10 @@ class _FeedbackInboxScreenState extends State<FeedbackInboxScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: kTextMain),
+                    icon: Icon(Icons.arrow_back, color: kTextMain),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
-                  const Text('Фідбеки', style: AppText.h3),
+                  Text('Фідбеки', style: AppText.h3),
                 ],
               ),
             ),
@@ -70,7 +70,7 @@ class _FeedbackInboxScreenState extends State<FeedbackInboxScreen> {
                   : _error != null
                       ? Center(child: Text(_error!, style: AppText.error))
                       : _items.isEmpty
-                          ? const Center(child: Text('Поки що фідбеків немає', style: AppText.muted))
+                          ? Center(child: Text('Поки що фідбеків немає', style: AppText.muted))
                           : RefreshIndicator(
                               onRefresh: _load,
                               child: ListView.builder(

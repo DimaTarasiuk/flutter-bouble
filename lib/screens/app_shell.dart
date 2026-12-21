@@ -118,7 +118,7 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: kBg,
+      color: kScaffoldBg,
       child: Stack(
         fit: StackFit.expand,
         children: [

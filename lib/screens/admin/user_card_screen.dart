@@ -85,7 +85,7 @@ class _UserCardScreenState extends State<UserCardScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kBg,
-        title: const Text('Забанити', style: AppText.h3),
+        title: Text('Забанити', style: AppText.h3),
         content: TextField(
           controller: controller,
           decoration: const InputDecoration(hintText: 'Причина бану (опційно)'),
@@ -154,7 +154,7 @@ class _UserCardScreenState extends State<UserCardScreen> {
     final canModerate = d != null && !isHeadRole(d.role);
 
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: kScaffoldBg,
       body: SafeArea(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
@@ -168,7 +168,7 @@ class _UserCardScreenState extends State<UserCardScreen> {
                         Row(
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.arrow_back, color: kTextMain),
+                              icon: Icon(Icons.arrow_back, color: kTextMain),
                               onPressed: () => Navigator.of(context).pop(),
                             ),
                             Expanded(child: Text(widget.username, style: AppText.h2)),
@@ -193,7 +193,7 @@ class _UserCardScreenState extends State<UserCardScreen> {
                               _row('Чатів', '${d.conversationsCount}'),
                               _row('Повідомлень', '${d.messagesCount}'),
                               if (d.isBanned) ...[
-                                const Divider(color: kDivider),
+                                Divider(color: kDivider),
                                 _row('Забанений', d.bannedAt ?? ''),
                                 if ((d.banReason ?? '').isNotEmpty) _row('Причина', d.banReason!),
                               ],

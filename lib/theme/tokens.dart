@@ -1,53 +1,47 @@
 import 'package:flutter/material.dart' hide BoxDecoration, BoxShadow;
 import 'package:flutter_inset_shadow/flutter_inset_shadow.dart';
 
-// ---------- Design tokens (1:1 з React-фронтом) ----------
+import 'appearance.dart';
 
-const Color kBg = Color(0xFFE0E5EC);
-const Color kShadowDark = Color(0xFFB8BEC7);
-const Color kShadowLight = Color(0xFFFFFFFF);
+export 'appearance.dart';
 
-const Color kTextMain = Color(0xFF4B5563);
-const Color kTextMuted = Color(0xFF9CA3AF);
-
-const Color kAccentBlue = Color(0xFF6B8FB5);
-const Color kAccentPink = Color(0xFFC084A0);
-const Color kSendGrey = Color(0xFF868E99);
-
-// Оновлена палітра (гілка style_improvement веб-клієнта)
-const Color kNameAbbr = Color(0xFFE01B77); // єдиний колір ініціалів аватарів
-const Color kNotifyBadge = Color(0xDEDC2B7E); // rgb(220 43 126 / 87%)
-const Color kOnlineRing = Color(0xFFE0E5EC); // тонке кільце навколо індикатора онлайн
-
-const Color kOnlineMale = Color(0xED1F83FF); // rgb(31 131 255 / 93%)
+// Status colors stay stable across appearances.
+const Color kNameAbbr = Color(0xFFE01B77);
+const Color kNotifyBadge = Color(0xDEDC2B7E);
+const Color kOnlineMale = Color(0xED1F83FF);
 const Color kOnlineFemale = Color(0xFFF9A8D4);
 const Color kOnlineDefault = Color(0xFF26B55A);
-const Color kOfflineDot = Color(0xFFC5CAD3);
+const Color kDangerRed = Color(0xFFD9534F);
+const int kMaxMessageLen = 1000;
 
-const Color kDivider = Color.fromRGBO(163, 177, 198, 0.35);
-
-const Color kMyBubble = Color(0xFFFFFFFF);
-const Color kTheirBubble = Color(0xFFF5E8EE);
-
-/// Random-chat bubbles by sender gender (web GENDER_BUBBLE)
-const Color kRandomBubbleMale = Color(0xFFDBEAFE);
-const Color kRandomBubbleMaleShadow = Color(0xFFA9BFDC);
-const Color kRandomBubbleFemale = Color(0xFFFCE7F3);
-const Color kRandomBubbleFemaleShadow = Color(0xFFE0B4CC);
+Color get kBg => appLook.bg;
+Color get kScaffoldBg => appLook.isNew ? const Color(0x00000000) : appLook.bg;
+Color get kCard => appLook.card;
+Color get kShadowDark => appLook.shadowDark;
+Color get kShadowLight => appLook.shadowLight;
+Color get kTextMain => appLook.text;
+Color get kTextMuted => appLook.textMuted;
+Color get kAccentBlue => appLook.primary;
+Color get kAccentPink => appLook.accentPink;
+Color get kSendGrey => appLook.send;
+Color get kOnlineRing => appLook.onlineRing;
+Color get kOfflineDot => appLook.onlineOff;
+Color get kDivider => appLook.divider;
+Color get kScrim => appLook.scrim;
+Color get kMyBubble => appLook.myBubble;
+Color get kTheirBubble => appLook.theirBubble;
+Color get kRandomBubbleMale => appLook.bubbleMale;
+Color get kRandomBubbleMaleShadow => appLook.bubbleMaleShadow;
+Color get kRandomBubbleFemale => appLook.bubbleFemale;
+Color get kRandomBubbleFemaleShadow => appLook.bubbleFemaleShadow;
+Color get kTextDark => kTextMain;
+Color get kTextGray => kTextMuted;
 
 Color randomBubbleBg(String? gender) =>
     gender == 'female' ? kRandomBubbleFemale : kRandomBubbleMale;
 
 Color randomBubbleShadow(String? gender) =>
     gender == 'female' ? kRandomBubbleFemaleShadow : kRandomBubbleMaleShadow;
-
-const Color kDangerRed = Color(0xFFD9534F);
-
-const int kMaxMessageLen = 1000;
-
-// Аліаси для старих екранів (login/register)
-const Color kTextDark = kTextMain;
-const Color kTextGray = kTextMuted;
 
 Color onlineColorForGender(String? gender) {
   switch (gender) {
@@ -60,28 +54,52 @@ Color onlineColorForGender(String? gender) {
   }
 }
 
-// ---------- Neumorphism decorations ----------
-
 BoxDecoration neuBox({
   bool inset = false,
   double d = 4,
   double b = 8,
   double radius = 20,
-  Color color = kBg,
+  Color? color,
 }) {
+  final look = appLook;
+  final fill = color ?? look.card;
+  if (look.isNew) {
+    final dist = d < 4 ? 4.0 : d;
+    final blur = b < 12 ? 12.0 : b;
+    return BoxDecoration(
+      color: fill,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: look.highlight),
+      boxShadow: [
+        BoxShadow(
+          color: look.shadowDark,
+          offset: Offset(dist, dist),
+          blurRadius: blur,
+          inset: inset,
+        ),
+        BoxShadow(
+          color: look.shadowLight,
+          offset: Offset(-dist, -dist),
+          blurRadius: blur,
+          inset: inset,
+        ),
+      ],
+    );
+  }
+
   if (inset) {
     return BoxDecoration(
-      color: color,
+      color: color ?? look.bg,
       borderRadius: BorderRadius.circular(radius),
       boxShadow: [
         BoxShadow(
-          color: kShadowDark,
+          color: look.shadowDark,
           offset: Offset(d, d),
           blurRadius: b,
           inset: true,
         ),
         BoxShadow(
-          color: kShadowLight,
+          color: look.shadowLight,
           offset: Offset(-d, -d),
           blurRadius: b,
           inset: true,
@@ -91,16 +109,16 @@ BoxDecoration neuBox({
   }
 
   return BoxDecoration(
-    color: color,
+    color: color ?? look.bg,
     borderRadius: BorderRadius.circular(radius),
     boxShadow: [
       BoxShadow(
-        color: kShadowDark.withOpacity(0.9),
+        color: look.shadowDark.withValues(alpha: 0.9),
         offset: Offset(d, d),
         blurRadius: b,
       ),
       BoxShadow(
-        color: kShadowLight,
+        color: look.shadowLight,
         offset: Offset(-d, -d),
         blurRadius: b,
       ),
@@ -111,7 +129,28 @@ BoxDecoration neuBox({
 BoxDecoration neuRaised({double radius = 24}) => neuBox(d: 6, b: 14, radius: radius);
 BoxDecoration neuInset({double radius = 30}) => neuBox(inset: true, d: 4, b: 8, radius: radius);
 
-// ---------- Press effect ----------
+BoxDecoration choiceDecoration(bool active, {double radius = 50}) {
+  final look = appLook;
+  if (look.isNew && active) {
+    return BoxDecoration(
+      gradient: look.selectedGradient,
+      borderRadius: BorderRadius.circular(radius),
+      boxShadow: [
+        BoxShadow(color: look.primary.withValues(alpha: 0.30), blurRadius: 16, offset: const Offset(0, 7)),
+      ],
+    );
+  }
+  if (look.isNew) {
+    return neuBox(d: 5, b: 12, radius: radius, color: look.chip);
+  }
+  return neuBox(inset: active, d: 3, b: 6, radius: radius);
+}
+
+Color choiceLabelColor(bool active, {Color? classicActive}) {
+  final look = appLook;
+  if (look.isNew) return active ? Colors.white : look.chipLabel;
+  return active ? (classicActive ?? look.primary) : look.textMuted;
+}
 
 class NeuPress extends StatefulWidget {
   final Widget child;
@@ -136,18 +175,24 @@ class _NeuPressState extends State<NeuPress> {
 
   @override
   Widget build(BuildContext context) {
+    final fresh = appLook.isNew;
+    final reduce = MediaQuery.disableAnimationsOf(context);
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapCancel: () => setState(() => _pressed = false),
       onTapUp: (_) => setState(() => _pressed = false),
       onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _pressed ? widget.pressedScale : 1.0,
-        duration: const Duration(milliseconds: 90),
-        child: AnimatedOpacity(
-          opacity: _pressed ? widget.pressedOpacity : 1.0,
+      child: AnimatedSlide(
+        offset: fresh && _pressed && !reduce ? const Offset(0, 0.012) : Offset.zero,
+        duration: Duration(milliseconds: reduce ? 0 : 120),
+        child: AnimatedScale(
+          scale: !fresh && _pressed ? widget.pressedScale : 1.0,
           duration: const Duration(milliseconds: 90),
-          child: widget.child,
+          child: AnimatedOpacity(
+            opacity: _pressed ? widget.pressedOpacity : 1.0,
+            duration: const Duration(milliseconds: 90),
+            child: widget.child,
+          ),
         ),
       ),
     );

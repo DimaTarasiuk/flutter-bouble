@@ -43,7 +43,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: kBg,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
@@ -61,13 +61,13 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
             const SizedBox(height: 16),
             if (_sent) ...[
               const SizedBox(height: 12),
-              const Text('Дякуємо! Ваш відгук надіслано.',
+              Text('Дякуємо! Ваш відгук надіслано.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: kTextMain, fontWeight: FontWeight.w700)),
               const SizedBox(height: 18),
               NeuButton(label: 'Закрити', onTap: () => Navigator.of(context).pop()),
             ] else ...[
-              const Text('Відгук',
+              Text('Відгук',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: kTextMain)),
               const SizedBox(height: 14),
               NeuTextField(

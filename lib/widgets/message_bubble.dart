@@ -29,11 +29,6 @@ class _MessageBubbleState extends State<MessageBubble>
   static const double _maxDrag = 64;
   static const double _triggerAt = 48;
 
-  // Локальні кольори нейоморфізму (фон як у решти екрана).
-  static const Color _neuBg = Color(0xFFE0E5EC);
-  static const Color _neuLight = Color(0xFFFFFFFF);
-  static const Color _neuDark = Color(0x66A3B1C6);
-
   static const double _avatarSize = 40;
 
   late final AnimationController _spring;
@@ -107,7 +102,6 @@ class _MessageBubbleState extends State<MessageBubble>
         d: 5,
         b: 10,
         radius: _avatarSize / 2,
-        color: _neuBg,
       ),
       child: Text(
         _initials,
@@ -131,9 +125,9 @@ class _MessageBubbleState extends State<MessageBubble>
     final text = _replyPreviewLine(widget.replyPreviewText ?? '');
     if (text.isEmpty && from.isEmpty) return const SizedBox.shrink();
 
-    final insetBg = widget.isMine
-        ? const Color(0xFFE6EAF0)
-        : const Color(0xFFEDE6EB);
+    final insetBg = appLook.isNew
+        ? appLook.input
+        : (widget.isMine ? const Color(0xFFE6EAF0) : const Color(0xFFEDE6EB));
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -163,7 +157,7 @@ class _MessageBubbleState extends State<MessageBubble>
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,
                       color: kAccentPink,
@@ -176,7 +170,7 @@ class _MessageBubbleState extends State<MessageBubble>
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: kTextMuted),
+                    style: TextStyle(fontSize: 13, color: kTextMuted),
                   ),
               ],
             ),
@@ -191,11 +185,11 @@ class _MessageBubbleState extends State<MessageBubble>
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.msg.edited)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(right: 4),
             child: Text('ред.', style: TextStyle(fontSize: 11, color: kTextMuted)),
           ),
-        Text(_timeLabel, style: const TextStyle(fontSize: 11.5, color: kTextMuted)),
+        Text(_timeLabel, style: TextStyle(fontSize: 11.5, color: kTextMuted)),
         if (widget.msg.failed)
           const Padding(
             padding: EdgeInsets.only(left: 4),
@@ -234,10 +228,18 @@ class _MessageBubbleState extends State<MessageBubble>
       decoration: BoxDecoration(
         color: bubbleColor,
         borderRadius: radius,
-        boxShadow: const [
-          BoxShadow(color: _neuDark, blurRadius: 18, offset: Offset(7, 7)),
-          BoxShadow(color: _neuLight, blurRadius: 14, offset: Offset(-5, -5)),
-        ],
+        border: appLook.isNew && appLook.tone == AppTone.dark
+            ? Border.all(color: appLook.highlight)
+            : null,
+        boxShadow: appLook.isNew
+            ? [
+                BoxShadow(color: appLook.shadowDark, blurRadius: 14, offset: const Offset(5, 5)),
+                BoxShadow(color: appLook.shadowLight, blurRadius: 12, offset: const Offset(-4, -4)),
+              ]
+            : const [
+                BoxShadow(color: Color(0x66A3B1C6), blurRadius: 18, offset: Offset(7, 7)),
+                BoxShadow(color: Color(0xFFFFFFFF), blurRadius: 14, offset: Offset(-5, -5)),
+              ],
       ),
       child: IntrinsicWidth(
         child: Column(
@@ -247,7 +249,7 @@ class _MessageBubbleState extends State<MessageBubble>
             if (hasReplyPreview) _buildReplyPreview(),
             Text(
               widget.msg.text,
-              style: const TextStyle(fontSize: 16, color: kTextMain),
+              style: TextStyle(fontSize: 16, color: kTextMain),
             ),
           ],
         ),
@@ -263,7 +265,7 @@ class _MessageBubbleState extends State<MessageBubble>
             padding: const EdgeInsets.only(left: 6, bottom: 5),
             child: Text(
               publicName(widget.msg.fromName, widget.msg.from),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: kTextMuted,
@@ -318,7 +320,7 @@ class _MessageBubbleState extends State<MessageBubble>
               opacity: progress,
               child: Transform.scale(
                 scale: 0.7 + (0.3 * progress),
-                child: const Icon(Icons.reply, color: kAccentPink, size: 22),
+                child: Icon(Icons.reply, color: kAccentPink, size: 22),
               ),
             ),
           ),

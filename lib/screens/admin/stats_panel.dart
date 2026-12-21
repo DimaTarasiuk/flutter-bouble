@@ -150,7 +150,7 @@ class _StatsPanelState extends State<StatsPanel> {
 
   Widget _detailBody(String kind) {
     if (_detailLoading) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 12),
         child: Text('Завантаження...', style: AppText.mutedSmall),
       );
@@ -162,7 +162,7 @@ class _StatsPanelState extends State<StatsPanel> {
       );
     }
     if (_detail.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 12),
         child: Text('Порожньо', style: AppText.mutedSmall),
       );
@@ -244,6 +244,10 @@ class _StatsPanelState extends State<StatsPanel> {
           ),
           const SizedBox(width: 8),
           if (expandable)
+            AnimatedRotation(
+              turns: open ? 0.25 : 0,
+              duration: const Duration(milliseconds: 150),
+              child: Icon(Icons.chevron_right, size: 18, color: kTextMuted),
             Icon(
               open ? Icons.expand_more : Icons.chevron_right,
               size: 18,
@@ -269,6 +273,7 @@ class _StatsPanelState extends State<StatsPanel> {
           _detailBody(kind),
           const SizedBox(height: 4),
         ],
+        Container(height: 1, color: kDivider),
         const Divider(height: 1, thickness: 1, color: Color(0x47A3B1C6)),
       ],
     );
