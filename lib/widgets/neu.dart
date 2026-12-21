@@ -126,6 +126,7 @@ class NeuButton extends StatelessWidget {
   final Color? color;
   final bool filled;
   final bool large;
+  final bool solidFill;
   final IconData? icon;
 
   const NeuButton({
@@ -136,6 +137,7 @@ class NeuButton extends StatelessWidget {
     this.color,
     this.filled = false,
     this.large = false,
+    this.solidFill = false,
     this.icon,
   });
 
@@ -143,7 +145,7 @@ class NeuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = appLook;
     final resolved = color ?? kAccentBlue;
-    final useGradient = look.isNew && (filled || resolved == kAccentBlue || resolved == kAccentPink);
+    final useGradient = !solidFill && look.isNew && (filled || resolved == kAccentBlue || resolved == kAccentPink);
     final fg = (filled || useGradient) ? Colors.white : resolved;
     return NeuPress(
       onTap: loading ? null : onTap,

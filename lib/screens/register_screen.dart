@@ -86,7 +86,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
           margin: const EdgeInsets.symmetric(horizontal: 6),
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: appLook.isNew
-              ? choiceDecoration(selected, radius: 50)
+              ? (selected && value == 'female'
+                  ? BoxDecoration(
+                      color: const Color.fromRGBO(229, 69, 195, 0.95),
+                      borderRadius: BorderRadius.circular(50),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color.fromRGBO(229, 69, 195, 0.32),
+                          blurRadius: 16,
+                          offset: Offset(0, 7),
+                        ),
+                      ],
+                    )
+                  : choiceDecoration(selected, radius: 50))
               : selected
               ? BoxDecoration(
                   color: kBg,
@@ -114,17 +126,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
               if (appLook.isNew) ...[
                 GenderMark(
                   female: value == 'female',
-                  color: choiceLabelColor(selected),
+                  color: selected && value == 'female' ? Colors.white : choiceLabelColor(selected),
                 ),
                 const SizedBox(width: 6),
               ],
               Text(
-                appLook.isNew ? (value == 'female' ? 'Жінка' : 'Чоловік') : label,
+                appLook.isNew ? (value == 'female' ? 'Дівчинка' : 'Чоловік') : label,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: appLook.isNew
-                      ? choiceLabelColor(selected)
+                      ? (selected && value == 'female' ? Colors.white : choiceLabelColor(selected))
                       : selected
                       ? (value == 'female' ? const Color.fromRGBO(236, 42, 131, 0.7) : kAccentBlue)
                       : kTextGray,
@@ -220,8 +232,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onTap: _handleRegister,
                     loading: _loading,
                     filled: true,
-                    color: !appLook.isNew && _gender == 'female'
-                        ? const Color.fromRGBO(229, 69, 195, 0.79)
+                    solidFill: _gender == 'female',
+                    color: _gender == 'female'
+                        ? (appLook.isNew
+                            ? const Color.fromRGBO(229, 69, 195, 0.95)
+                            : const Color.fromRGBO(229, 69, 195, 0.79))
                         : kAccentBlue,
                   ),
                   const SizedBox(height: 18),

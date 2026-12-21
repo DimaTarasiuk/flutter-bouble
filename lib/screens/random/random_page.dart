@@ -609,7 +609,7 @@ class _RandomPageState extends State<RandomPage>
               _chips(
                 [
                   ('male', 'Чоловік'),
-                  ('female', 'Жінка'),
+                  ('female', 'Дівчинка'),
                 ],
                 _gender,
                 (v) => setState(() => _gender = v),
@@ -631,7 +631,7 @@ class _RandomPageState extends State<RandomPage>
               _chips(
                 const [
                   ('male', 'Чоловіка'),
-                  ('female', 'Жінку'),
+                  ('female', 'Дівчинку'),
                   ('any', 'Будь-кого'),
                 ],
                 _seekGender,
@@ -743,33 +743,52 @@ class _RandomPageState extends State<RandomPage>
           Expanded(
             child: NeuPress(
               onTap: () => onChange(options[i].$1),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                alignment: Alignment.center,
-                decoration: choiceDecoration(value == options[i].$1, radius: appLook.isNew ? 50 : 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icons) ...[
-                      GenderMark(
-                        female: options[i].$1 == 'female',
-                        color: choiceLabelColor(value == options[i].$1),
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    Text(
-                      options[i].$2,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: choiceLabelColor(value == options[i].$1),
-                      ),
+              child: Builder(
+                builder: (context) {
+                  final selected = value == options[i].$1;
+                  final pink = appLook.isNew && selected && (options[i].$2 == 'Дівчинка' || options[i].$2 == 'Дівчинку');
+                  final labelColor = pink ? Colors.white : choiceLabelColor(selected);
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                    alignment: Alignment.center,
+                    decoration: pink
+                        ? BoxDecoration(
+                            color: const Color.fromRGBO(229, 69, 195, 0.95),
+                            borderRadius: BorderRadius.circular(50),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color.fromRGBO(229, 69, 195, 0.32),
+                                blurRadius: 16,
+                                offset: Offset(0, 7),
+                              ),
+                            ],
+                          )
+                        : choiceDecoration(selected, radius: appLook.isNew ? 50 : 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (icons) ...[
+                          GenderMark(
+                            female: options[i].$1 == 'female',
+                            color: labelColor,
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        Text(
+                          options[i].$2,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: labelColor,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ),
