@@ -248,10 +248,6 @@ class _StatsPanelState extends State<StatsPanel> {
               turns: open ? 0.25 : 0,
               duration: const Duration(milliseconds: 150),
               child: Icon(Icons.chevron_right, size: 18, color: kTextMuted),
-            Icon(
-              open ? Icons.expand_more : Icons.chevron_right,
-              size: 18,
-              color: kTextMuted,
             )
           else
             const SizedBox(width: 18),
@@ -274,7 +270,6 @@ class _StatsPanelState extends State<StatsPanel> {
           const SizedBox(height: 4),
         ],
         Container(height: 1, color: kDivider),
-        const Divider(height: 1, thickness: 1, color: Color(0x47A3B1C6)),
       ],
     );
   }
