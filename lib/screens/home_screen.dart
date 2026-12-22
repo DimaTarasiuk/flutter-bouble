@@ -4,6 +4,7 @@ import '../models.dart';
 import '../session_store.dart';
 import '../presence_service.dart';
 import '../widgets/neu.dart';
+import '../widgets/app_route.dart';
 import 'login_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -77,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
     await SessionStore.clear();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      appPageRoute(builder: (_) => const LoginScreen()),
       (route) => false,
     );
   }
@@ -127,7 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
     await _presence.disconnect();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      appPageRoute(builder: (_) => const LoginScreen()),
       (route) => false,
     );
   }

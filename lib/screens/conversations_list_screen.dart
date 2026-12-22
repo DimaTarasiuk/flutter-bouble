@@ -10,6 +10,7 @@ import '../session_store.dart';
 import '../theme/tokens.dart';
 import '../widgets/neu.dart';
 import '../widgets/update_button.dart';
+import '../widgets/app_route.dart';
 import 'chat_screen.dart';
 import '../widgets/booblify_logo.dart';
 import 'profile_screen.dart';
@@ -173,7 +174,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
       setState(() => _searchResults = []);
       if (!mounted) return;
       await Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ChatScreen(appState: widget.appState, me: widget.me, conversation: conv)),
+        appPageRoute(builder: (_) => ChatScreen(appState: widget.appState, me: widget.me, conversation: conv)),
       );
       if (_vault) return;
       _load();
@@ -189,7 +190,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
       return;
     }
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ChatScreen(appState: widget.appState, me: widget.me, conversation: c)),
+      appPageRoute(builder: (_) => ChatScreen(appState: widget.appState, me: widget.me, conversation: c)),
     );
     if (!mounted) return;
     if (_vault) {
@@ -320,7 +321,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
       setState(() => _profileHintSeen = true);
     }
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ProfileScreen(me: widget.me)),
+      appPageRoute(builder: (_) => ProfileScreen(me: widget.me)),
     );
   }
 
@@ -371,7 +372,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
 
   void _openFeedbackInbox() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => FeedbackInboxScreen(appState: widget.appState)),
+      appPageRoute(builder: (_) => FeedbackInboxScreen(appState: widget.appState)),
     );
   }
 

@@ -120,7 +120,28 @@ class WaveBackdrop extends StatelessWidget {
     if (!look.isNew) {
       return ColoredBox(color: look.bg, child: child);
     }
-    final dark = look.tone == AppTone.dark;
+    // Keep the gradient on its own layer. Screens use a transparent scaffold,
+    // so a shared layer would repaint the full-screen backdrop on every route frame.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: _WaveFill(dark: look.tone == AppTone.dark),
+          ),
+        ),
+        Positioned.fill(child: child),
+      ],
+    );
+  }
+}
+
+class _WaveFill extends StatelessWidget {
+  final bool dark;
+  const _WaveFill({required this.dark});
+
+  @override
+  Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -153,7 +174,7 @@ class WaveBackdrop extends StatelessWidget {
               ],
             ),
           ),
-          child: child,
+          child: const SizedBox.expand(),
         ),
       ),
     );

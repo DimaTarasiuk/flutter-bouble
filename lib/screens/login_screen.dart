@@ -5,6 +5,7 @@ import '../config.dart';
 import '../widgets/booblify_logo.dart';
 import '../widgets/neu.dart';
 import '../widgets/appearance_switch.dart';
+import '../widgets/app_route.dart';
 import '../widgets/update_button.dart';
 import 'register_screen.dart';
 
@@ -249,7 +250,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       GestureDetector(
                         onTap: () {
                           Navigator.of(context).push(
-                            MaterialPageRoute(
+                            appPageRoute(
                               builder: (_) => RegisterScreen(
                                 onRegistered: widget.onLoggedIn,
                               ),

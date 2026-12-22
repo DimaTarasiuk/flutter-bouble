@@ -7,6 +7,7 @@ import '../../models_admin.dart';
 import '../../theme/tokens.dart';
 import '../../theme/text_styles.dart';
 import '../../widgets/neu.dart';
+import '../../widgets/app_route.dart';
 import 'user_card_screen.dart';
 
 class UsersPanel extends StatefulWidget {
@@ -105,7 +106,7 @@ class _UsersPanelState extends State<UsersPanel> {
                               return NeuPress(
                                 onTap: () {
                                   Navigator.of(context).push(
-                                    MaterialPageRoute(
+                                    appPageRoute(
                                       builder: (_) => UserCardScreen(
                                         username: u.username,
                                         appState: widget.appState,

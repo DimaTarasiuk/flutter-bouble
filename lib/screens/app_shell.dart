@@ -86,7 +86,7 @@ class _AppShellState extends State<AppShell> {
         offstage: !visible,
         child: IgnorePointer(
           ignoring: !visible,
-          child: child,
+          child: RepaintBoundary(child: child),
         ),
       ),
     );

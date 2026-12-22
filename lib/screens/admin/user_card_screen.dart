@@ -8,6 +8,7 @@ import '../../role_helpers.dart';
 import '../../theme/tokens.dart';
 import '../../theme/text_styles.dart';
 import '../../widgets/neu.dart';
+import '../../widgets/app_route.dart';
 import '../chat_screen.dart';
 
 class UserCardScreen extends StatefulWidget {
@@ -126,7 +127,7 @@ class _UserCardScreenState extends State<UserCardScreen> {
       final conv = await _api.openConversation(widget.username);
       if (!mounted || (conv.hidden && !widget.appState.hiddenVault)) return;
       Navigator.of(context).push(
-        MaterialPageRoute(
+        appPageRoute(
           builder: (_) => ChatScreen(appState: widget.appState, me: widget.me, conversation: conv),
         ),
       );

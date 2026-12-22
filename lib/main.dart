@@ -6,6 +6,7 @@ import 'theme/tokens.dart';
 import 'screens/app_shell.dart';
 import 'update/app_update_service.dart';
 import 'widgets/appearance_switch.dart';
+import 'widgets/app_route.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,6 +38,16 @@ class MyApp extends StatelessWidget {
               colorScheme: ColorScheme.fromSeed(
                 seedColor: look.primary,
                 brightness: look.tone == AppTone.dark && look.isNew ? Brightness.dark : Brightness.light,
+              ),
+              pageTransitionsTheme: const PageTransitionsTheme(
+                builders: {
+                  TargetPlatform.android: AppPageTransitionsBuilder(),
+                  TargetPlatform.iOS: AppPageTransitionsBuilder(),
+                  TargetPlatform.macOS: AppPageTransitionsBuilder(),
+                  TargetPlatform.windows: AppPageTransitionsBuilder(),
+                  TargetPlatform.linux: AppPageTransitionsBuilder(),
+                  TargetPlatform.fuchsia: AppPageTransitionsBuilder(),
+                },
               ),
             ),
             builder: (context, child) => WaveBackdrop(child: child ?? const SizedBox.shrink()),

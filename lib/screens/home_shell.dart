@@ -7,6 +7,7 @@ import '../role_helpers.dart';
 import '../session_store.dart';
 import '../theme/tokens.dart';
 import '../widgets/announcement_popup.dart';
+import '../widgets/app_route.dart';
 import 'conversations_list_screen.dart';
 
 class HomeShell extends StatefulWidget {
@@ -133,42 +134,41 @@ class _HomeShellState extends State<HomeShell> {
 
     final me = _me!;
 
-    Widget buildBody() {
-      return Stack(
-        children: [
-          Navigator(
-            key: _navKey,
-            onGenerateRoute: (_) => MaterialPageRoute(
-              builder: (_) => ConversationsListScreen(
-                appState: _appState,
-                me: me,
-                listActive: _listActive,
-                onOpenIncognito: widget.onOpenRandom,
-                onLogout: _handleLogout,
-              ),
+    return Stack(
+      children: [
+        Navigator(
+          key: _navKey,
+          onGenerateRoute: (_) => appPageRoute(
+            builder: (_) => ConversationsListScreen(
+              appState: _appState,
+              me: me,
+              listActive: _listActive,
+              onOpenIncognito: widget.onOpenRandom,
+              onLogout: _handleLogout,
             ),
           ),
-          if (widget.active && _appState.announcementQueue.isNotEmpty)
-            AnnouncementPopup(
-              announcement: _appState.announcementQueue.first,
-              remaining: _appState.announcementQueue.length - 1,
-              onNext: () async {
-                final a = _appState.announcementQueue.first;
-                try {
-                  await _api.ackAnnouncement(a.id);
-                } catch (_) {}
-                _appState.dismissAnnouncement(a);
-              },
-            ),
-        ],
-      );
-    }
-
-    // Avoid rebuilding the whole navigator on every presence tick while Incognito is open.
-    if (!widget.active) return buildBody();
-    return AnimatedBuilder(
-      animation: _appState,
-      builder: (context, _) => buildBody(),
+        ),
+        if (widget.active)
+          AnimatedBuilder(
+            animation: _appState,
+            builder: (context, _) {
+              if (_appState.announcementQueue.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return AnnouncementPopup(
+                announcement: _appState.announcementQueue.first,
+                remaining: _appState.announcementQueue.length - 1,
+                onNext: () async {
+                  final a = _appState.announcementQueue.first;
+                  try {
+                    await _api.ackAnnouncement(a.id);
+                  } catch (_) {}
+                  _appState.dismissAnnouncement(a);
+                },
+              );
+            },
+          ),
+      ],
     );
   }
 }
