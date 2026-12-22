@@ -388,6 +388,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppearanceScope.of(context);
     final role = widget.me.role;
     final staff = isStaffRole(role);
     final head = isHeadRole(role);

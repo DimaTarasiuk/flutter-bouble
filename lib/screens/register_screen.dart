@@ -151,6 +151,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppearanceScope.of(context);
     return Scaffold(
       backgroundColor: kScaffoldBg,
       body: SafeArea(

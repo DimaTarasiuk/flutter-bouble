@@ -217,6 +217,7 @@ class _NeuPressState extends State<NeuPress> {
 
   @override
   Widget build(BuildContext context) {
+    AppearanceScope.of(context);
     final fresh = appLook.isNew;
     final reduce = MediaQuery.disableAnimationsOf(context);
     return GestureDetector(

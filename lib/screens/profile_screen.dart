@@ -183,6 +183,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppearanceScope.of(context);
     return Scaffold(
       backgroundColor: kScaffoldBg,
       body: SafeArea(

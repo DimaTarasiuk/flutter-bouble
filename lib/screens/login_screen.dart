@@ -130,6 +130,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppearanceScope.of(context);
     final showIncognito = widget.fromRandom && widget.onBackToRandom != null;
     return Scaffold(
       backgroundColor: kScaffoldBg,

@@ -65,6 +65,7 @@ class _NeuTextFieldState extends State<NeuTextField> {
 
   @override
   Widget build(BuildContext context) {
+    AppearanceScope.of(context);
     final focused = _focus.hasFocus && appLook.isNew;
     return Container(
       decoration: neuFieldBox(
@@ -134,7 +135,7 @@ class NeuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = appLook;
+    final look = AppearanceScope.of(context);
     final resolved = color ?? kAccentBlue;
     final useGradient = !solidFill && look.isNew && (filled || resolved == kAccentBlue || resolved == kAccentPink);
     final fg = (filled || useGradient) ? Colors.white : resolved;
@@ -214,6 +215,7 @@ class NeuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppearanceScope.of(context);
     return Container(
       padding: padding,
       decoration: neuBox(d: 9, b: 18, radius: radius),
@@ -253,6 +255,7 @@ class Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppearanceScope.of(context);
     final dotColor = online ? onlineColorForGender(gender) : kOfflineDot;
     return SizedBox(
       width: size,

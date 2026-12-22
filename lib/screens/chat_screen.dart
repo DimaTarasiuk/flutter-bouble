@@ -455,6 +455,7 @@ class _ChatScreenState extends State<ChatScreen> {
     return AnimatedBuilder(
       animation: widget.appState,
       builder: (context, _) {
+        AppearanceScope.of(context);
         final peerOnline =
             widget.appState.online.contains(widget.conversation.peer);
 

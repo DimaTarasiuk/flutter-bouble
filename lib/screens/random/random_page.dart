@@ -442,6 +442,7 @@ class _RandomPageState extends State<RandomPage>
 
   @override
   Widget build(BuildContext context) {
+    AppearanceScope.of(context);
     return Scaffold(
       backgroundColor: kScaffoldBg,
       body: SafeArea(
@@ -509,12 +510,16 @@ class _RandomPageState extends State<RandomPage>
                     borderRadius: BorderRadius.circular(50),
                     boxShadow: [
                       BoxShadow(
-                        color: kShadowDark.withValues(alpha: widget.hasAccount ? 1 : 0.45),
+                        color: widget.hasAccount
+                            ? kShadowDark
+                            : kShadowDark.withValues(alpha: kShadowDark.a * 0.45),
                         offset: Offset(widget.hasAccount ? 4 : 5, widget.hasAccount ? 4 : 5),
                         blurRadius: widget.hasAccount ? 8 : 12,
                       ),
                       BoxShadow(
-                        color: kShadowLight.withValues(alpha: widget.hasAccount ? 1 : 0.7),
+                        color: widget.hasAccount
+                            ? kShadowLight
+                            : kShadowLight.withValues(alpha: kShadowLight.a * 0.7),
                         offset: Offset(widget.hasAccount ? -4 : -3, widget.hasAccount ? -4 : -3),
                         blurRadius: widget.hasAccount ? 8 : 8,
                       ),
