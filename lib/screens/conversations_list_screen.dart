@@ -513,7 +513,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
       case _HeadTab.users:
         return UsersPanel(appState: widget.appState, me: widget.me);
       case _HeadTab.stats:
-        return const StatsPanel();
+        return StatsPanel(appState: widget.appState);
       case _HeadTab.news:
         return const AnnouncementsPanel();
       case _HeadTab.random:

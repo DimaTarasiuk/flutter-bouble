@@ -115,6 +115,30 @@ class AdminStats {
     required this.loginsTotal,
   });
 
+  AdminStats copyWith({
+    int? onlineNow,
+    int? randomWaiting,
+    int? randomOnlineNow,
+  }) {
+    return AdminStats(
+      onlineNow: onlineNow ?? this.onlineNow,
+      regToday: regToday,
+      regTotal: regTotal,
+      opensToday: opensToday,
+      opensTotal: opensTotal,
+      msgToday: msgToday,
+      msgTotal: msgTotal,
+      msgAvgDay: msgAvgDay,
+      msgAvgMonth: msgAvgMonth,
+      msgBytesToday: msgBytesToday,
+      msgBytesTotal: msgBytesTotal,
+      randomWaiting: randomWaiting ?? this.randomWaiting,
+      randomOnlineNow: randomOnlineNow ?? this.randomOnlineNow,
+      loginsToday: loginsToday,
+      loginsTotal: loginsTotal,
+    );
+  }
+
   factory AdminStats.fromJson(Map<String, dynamic> j) {
     final regs = j['registrations'] as Map<String, dynamic>? ?? {};
     final opens = j['opens'] as Map<String, dynamic>? ?? {};

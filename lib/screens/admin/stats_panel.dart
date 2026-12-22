@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../admin_api_client.dart';
 import '../../api_client.dart';
+import '../../app_state.dart';
 import '../../models_admin.dart';
+import '../../presence_service.dart';
 import '../../theme/text_styles.dart';
 import '../../widgets/neu.dart';
 
@@ -16,7 +20,9 @@ const _platformOrder = [
 ];
 
 class StatsPanel extends StatefulWidget {
-  const StatsPanel({super.key});
+  const StatsPanel({super.key, required this.appState});
+
+  final AppState appState;
 
   @override
   State<StatsPanel> createState() => _StatsPanelState();
@@ -32,50 +38,115 @@ class _StatsPanelState extends State<StatsPanel> {
   List<StatsPerson> _detail = [];
   bool _detailLoading = false;
   String? _detailError;
+  StreamSubscription<PresenceEvent>? _presenceSub;
+  bool _refreshing = false;
+  bool _reloadQueued = false;
 
   @override
   void initState() {
     super.initState();
     _load();
+    _presenceSub = widget.appState.presence.events.listen(_onPresence);
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final stats = await _admin.stats();
-      if (mounted) {
-        setState(() => _stats = stats);
-        if (_openKey != null) await _loadDetail(_openKey!);
-      }
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.userMessage);
-    } finally {
-      if (mounted) setState(() => _loading = false);
+  @override
+  void dispose() {
+    _presenceSub?.cancel();
+    super.dispose();
+  }
+
+  int? _asInt(dynamic v) {
+    if (v is int) return v;
+    if (v is num) return v.toInt();
+    if (v is String) return int.tryParse(v);
+    return null;
+  }
+
+  void _onPresence(PresenceEvent e) {
+    if (!mounted) return;
+    switch (e.type) {
+      case 'random_stats':
+        final waiting = _asInt(e.raw['waiting']);
+        final onlineNow = _asInt(e.raw['online_now'] ?? e.raw['total']);
+        if (_stats != null && (waiting != null || onlineNow != null)) {
+          setState(() {
+            _stats = _stats!.copyWith(
+              randomWaiting: waiting,
+              randomOnlineNow: onlineNow,
+            );
+          });
+        }
+        _load(silent: true);
+        break;
+      case 'presence':
+      case 'presence_snapshot':
+      case 'online_count':
+        final count = _asInt(e.raw['online_count'] ?? e.raw['count']);
+        if (_stats != null && count != null) {
+          setState(() => _stats = _stats!.copyWith(onlineNow: count));
+        }
+        if (_openKey == 'online') {
+          _loadDetail('online', silent: true);
+        }
+        break;
     }
   }
 
-  Future<void> _loadDetail(String key) async {
+  Future<void> _load({bool silent = false}) async {
+    if (_refreshing) {
+      if (silent) _reloadQueued = true;
+      return;
+    }
+    _refreshing = true;
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
+    try {
+      final stats = await _admin.stats();
+      if (mounted) {
+        setState(() {
+          _stats = stats;
+          _error = null;
+        });
+        if (_openKey != null) await _loadDetail(_openKey!, silent: silent);
+      }
+    } on ApiException catch (e) {
+      if (mounted && !silent) setState(() => _error = e.userMessage);
+    } finally {
+      _refreshing = false;
+      if (mounted && !silent) setState(() => _loading = false);
+      if (_reloadQueued) {
+        _reloadQueued = false;
+        if (mounted) unawaited(_load(silent: true));
+      }
+    }
+  }
+
+  Future<void> _loadDetail(String key, {bool silent = false}) async {
     final parts = key.split('|');
     final kind = parts.first;
     final platform = parts.length > 1 ? parts[1] : null;
-    setState(() {
-      _detailLoading = true;
-      _detailError = null;
-      _detail = [];
-    });
+    if (!silent) {
+      setState(() {
+        _detailLoading = true;
+        _detailError = null;
+        _detail = [];
+      });
+    }
     try {
       final list = await _admin.statsDetail(kind, platform: platform);
       if (mounted && _openKey == key) {
         setState(() {
           _detail = list;
           _detailLoading = false;
+          _detailError = null;
         });
       }
     } on ApiException catch (e) {
-      if (mounted && _openKey == key) {
+      if (mounted && _openKey == key && !silent) {
         setState(() {
           _detailError = e.userMessage;
           _detailLoading = false;
@@ -399,7 +470,7 @@ class _StatsPanelState extends State<StatsPanel> {
     );
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => _load(),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         addAutomaticKeepAlives: false,
