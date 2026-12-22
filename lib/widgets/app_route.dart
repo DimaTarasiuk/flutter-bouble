@@ -1,24 +1,48 @@
 import 'package:flutter/material.dart';
 
-const Duration kAppRouteDuration = Duration(milliseconds: 140);
-const Duration kAppRouteReverseDuration = Duration(milliseconds: 120);
+import 'appearance_switch.dart';
 
-Widget buildAppRouteTransition(Animation<double> animation, Widget child) {
-  return SlideTransition(
-    position: animation.drive(
-      Tween<Offset>(
-        begin: const Offset(0.08, 0),
-        end: Offset.zero,
-      ).chain(CurveTween(curve: Curves.easeOutCubic)),
+const Duration kAppRouteDuration = Duration(milliseconds: 180);
+const Duration kAppRouteReverseDuration = Duration(milliseconds: 150);
+
+Widget buildAppRouteTransition(
+  BuildContext context,
+  Animation<double> animation,
+  Widget child,
+) {
+  // Opaque page fill so the previous screen never shows through the fade.
+  final page = RepaintBoundary(
+    child: WaveBackdrop(child: child),
+  );
+
+  if (MediaQuery.disableAnimationsOf(context)) {
+    return page;
+  }
+
+  final fade = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+  final rise = animation.drive(
+    Tween<Offset>(
+      begin: const Offset(0, 0.016),
+      end: Offset.zero,
+    ).chain(CurveTween(curve: Curves.easeOutCubic)),
+  );
+
+  return FadeTransition(
+    opacity: fade,
+    child: SlideTransition(
+      position: rise,
+      child: page,
     ),
-    child: RepaintBoundary(child: child),
   );
 }
 
-/// Cheap slide: no fade/zoom, and the page is cached as a texture so blurred
-/// cards are not re-rasterized on every transition frame.
+/// Soft fade-up used by the web client (`fadeUp 0.25s`). The page is cached
+/// as a texture, so the GPU only changes opacity and a short offset.
 class AppPageTransitionsBuilder extends PageTransitionsBuilder {
   const AppPageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => kAppRouteDuration;
 
   @override
   Widget buildTransitions<T>(
@@ -28,7 +52,7 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    return buildAppRouteTransition(animation, child);
+    return buildAppRouteTransition(context, animation, child);
   }
 }
 
@@ -43,7 +67,7 @@ Route<T> appPageRoute<T>({
     reverseTransitionDuration: kAppRouteReverseDuration,
     pageBuilder: (context, animation, secondaryAnimation) => builder(context),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      return buildAppRouteTransition(animation, child);
+      return buildAppRouteTransition(context, animation, child);
     },
   );
 }
