@@ -66,23 +66,14 @@ class _NeuTextFieldState extends State<NeuTextField> {
   @override
   Widget build(BuildContext context) {
     final focused = _focus.hasFocus && appLook.isNew;
-    final base = neuBox(
-      inset: true,
-      d: widget.insetDepth,
-      b: widget.insetDepth * 2,
-      radius: widget.radius,
-      color: appLook.isNew ? appLook.input : null,
-    );
     return Container(
-      decoration: focused
-          ? base.copyWith(
-              border: Border.all(color: kAccentBlue.withValues(alpha: 0.45)),
-              boxShadow: [
-                ...?base.boxShadow,
-                BoxShadow(color: kAccentBlue.withValues(alpha: 0.10), blurRadius: 0, spreadRadius: 3),
-              ],
-            )
-          : base,
+      decoration: neuFieldBox(
+        focused: focused,
+        d: widget.insetDepth,
+        b: widget.insetDepth * 2,
+        radius: widget.radius,
+        color: appLook.isNew ? appLook.input : null,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,

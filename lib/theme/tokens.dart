@@ -129,6 +129,48 @@ BoxDecoration neuBox({
 BoxDecoration neuRaised({double radius = 24}) => neuBox(d: 6, b: 14, radius: radius);
 BoxDecoration neuInset({double radius = 30}) => neuBox(inset: true, d: 4, b: 8, radius: radius);
 
+/// Input decoration that keeps inset shadows typed for flutter_inset_shadow.
+/// Focus styling must be built here: copying a Material [BoxShadow] into
+/// [BoxDecoration.copyWith] crashes the field on tap.
+BoxDecoration neuFieldBox({
+  required bool focused,
+  double d = 4,
+  double b = 8,
+  double radius = 20,
+  Color? color,
+}) {
+  final base = neuBox(
+    inset: true,
+    d: d,
+    b: b,
+    radius: radius,
+    color: color,
+  );
+  if (!focused || !appLook.isNew) return base;
+
+  return BoxDecoration(
+    color: base.color,
+    borderRadius: base.borderRadius,
+    border: Border.all(color: kAccentBlue.withValues(alpha: 0.45)),
+    boxShadow: [
+      for (final shadow in base.boxShadow ?? const <BoxShadow>[])
+        BoxShadow(
+          color: shadow.color,
+          offset: shadow.offset,
+          blurRadius: shadow.blurRadius,
+          spreadRadius: shadow.spreadRadius,
+          blurStyle: shadow.blurStyle,
+          inset: shadow is BoxShadow ? shadow.inset : false,
+        ),
+      BoxShadow(
+        color: kAccentBlue.withValues(alpha: 0.10),
+        blurRadius: 0,
+        spreadRadius: 3,
+      ),
+    ],
+  );
+}
+
 BoxDecoration choiceDecoration(bool active, {double radius = 50}) {
   final look = appLook;
   if (look.isNew && active) {
